@@ -37,6 +37,9 @@ export const handler = async (
 				10,
 			),
 		)
+		const publicProfiles = profiles.filter(
+			({ publicProfile }) => publicProfile !== false,
+		)
 
 		return {
 			statusCode: 200,
@@ -45,31 +48,32 @@ export const handler = async (
 				'Content-Type': 'application/json; charset=utf-8',
 				'Cache-Control': 'public, max-age=600',
 			},
-			body: JSON.stringify(
-				profiles
-					.filter(({ publicProfile }) => publicProfile !== false)
-					.map(
-						({
-							github,
-							homepage,
-							linkedin,
-							mastodon,
-							matrix,
-							name,
-							photoThumbnail,
-							pronouns,
-						}) => ({
-							github,
-							homepage,
-							linkedin,
-							mastodon,
-							matrix,
-							name,
-							photoThumbnail,
-							pronouns,
-						}),
-					),
-			),
+			body: JSON.stringify({
+				profiles: publicProfiles.map(
+					({
+						github,
+						homepage,
+						linkedin,
+						mastodon,
+						matrix,
+						name,
+						photoThumbnail,
+						pronouns,
+					}) => ({
+						github,
+						homepage,
+						linkedin,
+						mastodon,
+						matrix,
+						name,
+						photoThumbnail,
+						pronouns,
+					}),
+				),
+				// Number of registrations for this edition which did not
+				// opt in to a public profile.
+				nonPublicRegistrations: profiles.length - publicProfiles.length,
+			}),
 		}
 	} catch (err) {
 		console.error(err)
