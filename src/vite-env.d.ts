@@ -14,6 +14,6 @@ declare const REGISTER_API: string
 // Sentry DSN
 declare const SENTRY_DSN: string
 
-interface ImportMeta {
-	readonly env: ImportMetaEnv
+type ImportMeta = {
+  readonly env: ImportMetaEnv
 }
