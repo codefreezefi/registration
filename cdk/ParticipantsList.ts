@@ -1,9 +1,12 @@
-import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
+import type { BaseLayerVersion } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { aws_dynamodb as DynamoDB, aws_lambda as Lambda } from "aws-cdk-lib"
 import { Construct } from "constructs"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
 import type { Registrations } from "./Registrations.ts"
+
+// Shared by the participants list and the auto-approve hook
+export const participantsByCodefreezeIndexName = "participantsByCodefreeze"
 
 export class ParticipantsList extends Construct {
   public readonly listParticipantEmailsURL: Lambda.IFunctionUrl
@@ -22,7 +25,6 @@ export class ParticipantsList extends Construct {
     super(parent, "ParticipantsList")
 
     // List participant emails
-    const participantsByCodefreezeIndexName = "participantsByCodefreeze"
     registrations.registrationsTable.addGlobalSecondaryIndex({
       indexName: participantsByCodefreezeIndexName,
       partitionKey: {
