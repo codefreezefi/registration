@@ -1,6 +1,6 @@
+import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { aws_iam as IAM, aws_lambda as Lambda } from "aws-cdk-lib"
-import type { ILayerVersion } from "aws-cdk-lib/aws-lambda"
 import { Construct } from "constructs"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
 import type { Registrations } from "./Registrations.ts"
@@ -17,7 +17,7 @@ export class ConfirmEmail extends Construct {
     }: {
       lambdas: BackendLambdas
       registrations: Registrations
-      layer: ILayerVersion
+      layer: BaseLayerVersion
     },
   ) {
     super(parent, "confirm-email")
@@ -32,7 +32,7 @@ export class ConfirmEmail extends Construct {
       environment: {
         EMAILS_TABLE_NAME: registrations.emailsTable.tableName,
       },
-      layers: [layer],
+      layers: [layer.layerVersion],
     })
 
     this.requestTokenURL = requestTokenFn.fn.addFunctionUrl({
@@ -45,7 +45,7 @@ export class ConfirmEmail extends Construct {
       environment: {
         EMAILS_TABLE_NAME: registrations.emailsTable.tableName,
       },
-      layers: [layer],
+      layers: [layer.layerVersion],
     })
 
     this.confirmEmailURL = confirmEmailFn.fn.addFunctionUrl({

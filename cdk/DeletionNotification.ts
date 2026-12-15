@@ -1,10 +1,10 @@
+import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import {
   aws_lambda_event_sources as EventSources,
   aws_iam as IAM,
   aws_lambda as Lambda,
 } from "aws-cdk-lib"
-import type { ILayerVersion } from "aws-cdk-lib/aws-lambda"
 import { Construct } from "constructs"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
 import type { Registrations } from "./Registrations.ts"
@@ -22,13 +22,13 @@ export class DeletionNotification extends Construct {
     }: {
       lambdas: BackendLambdas
       registrations: Registrations
-      layer: ILayerVersion
+      layer: BaseLayerVersion
     },
   ) {
     super(parent, "deletionNotification")
 
     const onDelete = new PackedLambdaFn(this, "onDeleteFn", lambdas.onDelete, {
-      layers: [layer],
+      layers: [layer.layerVersion],
       initialPolicy: [
         new IAM.PolicyStatement({
           actions: ["ses:SendEmail"],

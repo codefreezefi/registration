@@ -1,4 +1,4 @@
-import { LambdaSource } from "@bifravst/aws-cdk-lambda-helpers/cdk"
+import { BaseLayerVersion } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { type PackedLayer } from "@bifravst/aws-cdk-lambda-helpers/layer"
 import type { App } from "aws-cdk-lib"
 import { CfnOutput, aws_lambda as Lambda, aws_s3 as S3, Stack } from "aws-cdk-lib"
@@ -20,16 +20,7 @@ export class BackendStack extends Stack {
 
     const registrations = new Registrations(this)
 
-    const layer = new Lambda.LayerVersion(this, "layer", {
-      layerVersionName: `${Stack.of(this).stackName}-layer`,
-      code: new LambdaSource(this, {
-        id: "layer",
-        zipFilePath: packedLayer.layerZipFilePath,
-        hash: packedLayer.hash,
-      }).code,
-      compatibleArchitectures: [Lambda.Architecture.ARM_64],
-      compatibleRuntimes: [Lambda.Runtime.NODEJS_24_X],
-    })
+    const layer = new BaseLayerVersion(this, packedLayer)
 
     const confirmEmail = new ConfirmEmail(this, {
       lambdas,

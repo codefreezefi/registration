@@ -1,3 +1,4 @@
+import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import {
   Duration,
@@ -8,7 +9,6 @@ import {
   RemovalPolicy,
   aws_s3 as S3,
 } from "aws-cdk-lib"
-import type { ILayerVersion } from "aws-cdk-lib/aws-lambda"
 import { Construct } from "constructs"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
 import type { Registrations } from "./Registrations.ts"
@@ -25,7 +25,7 @@ export class PublicProfiles extends Construct {
     }: {
       lambdas: BackendLambdas
       registrations: Registrations
-      layer: ILayerVersion
+      layer: BaseLayerVersion
       imageMagickLayer: Lambda.ILayerVersion
     },
   ) {
@@ -54,7 +54,7 @@ export class PublicProfiles extends Construct {
           REGISTRATIONS_TABLE_NAME: registrations.registrationsTable.tableName,
           IMAGES_BUCKET_NAME: imagesBucket.bucketName,
         },
-        layers: [layer, imageMagickLayer],
+        layers: [layer.layerVersion, imageMagickLayer],
       },
     )
 
@@ -102,7 +102,7 @@ export class PublicProfiles extends Construct {
           REGISTRATIONS_TABLE_NAME: registrations.registrationsTable.tableName,
           PUBLIC_PROFILES_BY_CODEFREEZE_INDEX_NAME: publicProfilesByCodefreezeIndexName,
         },
-        layers: [layer],
+        layers: [layer.layerVersion],
       },
     )
 
@@ -118,7 +118,7 @@ export class PublicProfiles extends Construct {
         REGISTRATIONS_TABLE_NAME: registrations.registrationsTable.tableName,
         IMAGES_BUCKET_NAME: imagesBucket.bucketName,
       },
-      layers: [layer],
+      layers: [layer.layerVersion],
       initialPolicy: [
         new IAM.PolicyStatement({
           actions: ["ses:SendEmail"],

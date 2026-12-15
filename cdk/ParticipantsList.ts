@@ -1,6 +1,6 @@
+import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { aws_dynamodb as DynamoDB, aws_lambda as Lambda } from "aws-cdk-lib"
-import type { ILayerVersion } from "aws-cdk-lib/aws-lambda"
 import { Construct } from "constructs"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
 import type { Registrations } from "./Registrations.ts"
@@ -16,7 +16,7 @@ export class ParticipantsList extends Construct {
     }: {
       lambdas: BackendLambdas
       registrations: Registrations
-      layer: ILayerVersion
+      layer: BaseLayerVersion
     },
   ) {
     super(parent, "ParticipantsList")
@@ -46,7 +46,7 @@ export class ParticipantsList extends Construct {
           REGISTRATIONS_TABLE_NAME: registrations.registrationsTable.tableName,
           PARTICIPANTS_BY_CODEFREEZE_INDEX_NAME: participantsByCodefreezeIndexName,
         },
-        layers: [layer],
+        layers: [layer.layerVersion],
       },
     )
 
