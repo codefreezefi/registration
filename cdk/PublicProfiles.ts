@@ -1,4 +1,4 @@
-import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
+import type { BaseLayerVersion } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import {
   Duration,

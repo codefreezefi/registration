@@ -1,4 +1,4 @@
-import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
+import type { BaseLayerVersion } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import {
   aws_lambda_event_sources as EventSources,

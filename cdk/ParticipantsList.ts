@@ -1,4 +1,4 @@
-import type { BaseLayerVersion} from "@bifravst/aws-cdk-lambda-helpers/cdk";
+import type { BaseLayerVersion } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { PackedLambdaFn } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { aws_dynamodb as DynamoDB, aws_lambda as Lambda } from "aws-cdk-lib"
 import { Construct } from "constructs"
