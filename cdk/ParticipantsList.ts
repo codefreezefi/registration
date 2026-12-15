@@ -5,6 +5,9 @@ import { Construct } from "constructs"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
 import type { Registrations } from "./Registrations.ts"
 
+// Shared by the participants list and the auto-approve hook
+export const participantsByCodefreezeIndexName = "participantsByCodefreeze"
+
 export class ParticipantsList extends Construct {
   public readonly listParticipantEmailsURL: Lambda.IFunctionUrl
   constructor(
@@ -22,7 +25,6 @@ export class ParticipantsList extends Construct {
     super(parent, "ParticipantsList")
 
     // List participant emails
-    const participantsByCodefreezeIndexName = "participantsByCodefreeze"
     registrations.registrationsTable.addGlobalSecondaryIndex({
       indexName: participantsByCodefreezeIndexName,
       partitionKey: {

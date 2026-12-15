@@ -2,6 +2,7 @@ import { BaseLayerVersion } from "@bifravst/aws-cdk-lambda-helpers/cdk"
 import { type PackedLayer } from "@bifravst/aws-cdk-lambda-helpers/layer"
 import type { App } from "aws-cdk-lib"
 import { CfnOutput, aws_lambda as Lambda, aws_s3 as S3, Stack } from "aws-cdk-lib"
+import { AutoApprove } from "./AutoApprove.ts"
 import { ConfirmEmail } from "./ConfirmEmail.ts"
 import { DeletionNotification } from "./DeletionNotification.ts"
 import type { BackendLambdas } from "./lambdas/packBackendLambdas.ts"
@@ -35,6 +36,12 @@ export class BackendStack extends Stack {
     })
 
     new DeletionNotification(this, {
+      lambdas,
+      registrations,
+      layer,
+    })
+
+    new AutoApprove(this, {
       lambdas,
       registrations,
       layer,

@@ -9,6 +9,7 @@ export type BackendLambdas = {
   listParticipantEmails: PackedLambda
   onPublish: PackedLambda
   onDelete: PackedLambda
+  autoApprove: PackedLambda
 }
 
 const pack = async (id: string) => packLambdaFromPath({ id, sourceFilePath: `lambdas/${id}.ts` })
@@ -22,4 +23,5 @@ export const packBackendLambdas = async (): Promise<BackendLambdas> => ({
   listParticipantEmails: await pack("listParticipantEmails"),
   onPublish: await pack("onPublish"),
   onDelete: await pack("onDelete"),
+  autoApprove: await pack("autoApprove"),
 })
