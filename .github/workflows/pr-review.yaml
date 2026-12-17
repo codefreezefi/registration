@@ -9,7 +9,7 @@ on:
       - ready_for_review
 
 concurrency:
-  group: pr-review-clarity-${{ github.event.pull_request.number }}
+  group: pr-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 permissions:
@@ -18,8 +18,17 @@ permissions:
   pull-requests: write
 
 jobs:
-  clarity:
+  review:
+    name: ${{ matrix.check }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - clarity
+          - documentation
+          - security
+          - test-coverage
 
     steps:
       - uses: actions/checkout@v4
@@ -41,9 +50,11 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run pr-review-clarity
+      - name: Run PR review (${{ matrix.check }})
         env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --no-install opengeni-pr-review
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHECK: ${{ matrix.check }}
+        run: npx --no-install opengeni-pr-review "$CHECK"
