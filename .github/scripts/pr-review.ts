@@ -56,8 +56,11 @@ const git = (args: string[]): string =>
     maxBuffer: 20 * 1024 * 1024,
   }).trimEnd()
 
-const stat = git(["diff", "--no-color", "--stat", `${baseSha}...${headSha}`])
-let diff = git(["diff", "--no-color", "--unified=20", `${baseSha}...${headSha}`])
+const gitDiff = (...args: string[]): string =>
+  git(["diff", "--no-color", ...args, `${baseSha}...${headSha}`])
+
+const stat = gitDiff("--stat")
+let diff = gitDiff("--unified=20")
 if (diff.length > MAX_DIFF_CHARS) {
   diff = `${diff.slice(0, MAX_DIFF_CHARS)}\n\n[diff truncated at ${MAX_DIFF_CHARS} characters]`
 }
@@ -138,9 +141,11 @@ const parseFinding = (value: unknown): ReviewFinding => {
   }
 }
 
+// The agent may wrap its JSON in prose or a code fence.
+const extractJsonObject = (text: string): string => /\{[\s\S]*\}/.exec(text)?.[0] ?? text.trim()
+
 const parseReview = (text: string): ReviewResult => {
-  const json = /\{[\s\S]*\}/.exec(text)?.[0] ?? text.trim()
-  const parsed = parseJson(json, "Agent reply")
+  const parsed = parseJson(extractJsonObject(text), "Agent reply")
   if (!isRecord(parsed)) throw new Error("Agent reply is not a JSON object")
   const findings = Array.isArray(parsed.findings) ? parsed.findings.map(parseFinding) : []
   return {
@@ -218,10 +223,10 @@ if (token !== undefined) {
     "x-github-api-version": "2022-11-28",
     "user-agent": "codefreezefi-registration-pr-review",
   }
-  const commentsUrl = `https://api.github.com/repos/${repository}/issues/${number}/comments`
-  const commentUrl = `https://api.github.com/repos/${repository}/issues/comments`
+  const issueCommentsUrl = `https://api.github.com/repos/${repository}/issues/${number}/comments`
+  const commentUpdateUrl = `https://api.github.com/repos/${repository}/issues/comments`
   try {
-    const listResponse = await fetch(`${commentsUrl}?per_page=100`, { headers })
+    const listResponse = await fetch(`${issueCommentsUrl}?per_page=100`, { headers })
     if (!listResponse.ok) {
       throw new Error(`listing comments failed with HTTP ${listResponse.status}`)
     }
@@ -229,12 +234,12 @@ if (token !== undefined) {
     const existing = Array.isArray(comments) ? comments.find(isReviewComment) : undefined
     const response =
       existing === undefined
-        ? await fetch(commentsUrl, {
+        ? await fetch(issueCommentsUrl, {
             method: "POST",
             headers,
             body: JSON.stringify({ body: comment }),
           })
-        : await fetch(`${commentUrl}/${existing.id}`, {
+        : await fetch(`${commentUpdateUrl}/${existing.id}`, {
             method: "PATCH",
             headers,
             body: JSON.stringify({ body: comment }),
