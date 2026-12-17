@@ -233,6 +233,7 @@ if (token !== undefined) {
     "user-agent": "codefreezefi-registration-pr-review",
   }
   const commentsUrl = `https://api.github.com/repos/${repository}/issues/${number}/comments`
+  const commentUrl = `https://api.github.com/repos/${repository}/issues/comments`
   try {
     const listResponse = await fetch(`${commentsUrl}?per_page=100`, { headers })
     if (!listResponse.ok) {
@@ -247,7 +248,7 @@ if (token !== undefined) {
             headers,
             body: JSON.stringify({ body: comment }),
           })
-        : await fetch(`${commentsUrl}/${existing.id}`, {
+        : await fetch(`${commentUrl}/${existing.id}`, {
             method: "PATCH",
             headers,
             body: JSON.stringify({ body: comment }),
@@ -261,3 +262,5 @@ if (token !== undefined) {
     )
   }
 }
+
+process.exitCode = review.passed ? 0 : 1
