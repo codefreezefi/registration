@@ -19,7 +19,16 @@ permissions:
 
 jobs:
   review:
+    name: ${{ matrix.check }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check:
+          - clarity
+          - documentation
+          - security
+          - test-coverage
 
     steps:
       - uses: actions/checkout@v4
@@ -41,10 +50,11 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run PR review agents
+      - name: Run PR review (${{ matrix.check }})
         env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --no-install opengeni-pr-review
+          CHECK: ${{ matrix.check }}
+        run: npx --no-install opengeni-pr-review "$CHECK"

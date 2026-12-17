@@ -23,10 +23,10 @@ The `.npmrc` file points the `@codefreezefi` scope at
 ## PR review
 
 The `PR review` workflow runs the `opengeni-pr-review` command from
-`@codefreezefi/opengeni-agents` on every pull request. The command runs four
+`@codefreezefi/opengeni-agents` on every pull request. The workflow runs four
 Opengeni agents: clarity, documentation, security, and test coverage. Each
-agent posts its findings as a PR comment. The check fails when an agent reports
-findings.
+agent runs as a separate check and posts its findings as a PR comment. Each
+check fails when its agent reports findings.
 
 The command sends the PR description, the diff, the current README, the
 dependency report, and relevant existing test files to the agents.
