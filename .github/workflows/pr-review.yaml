@@ -44,6 +44,6 @@ jobs:
       - name: Run pr-review-clarity
         env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
-          OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID || 'c91a0b0c-09fc-42f4-9ab3-59539e598f34' }}
+          OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx --no-install opengeni-pr-review
