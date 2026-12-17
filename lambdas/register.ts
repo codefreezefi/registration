@@ -5,6 +5,7 @@ import { fromEnv } from "@nordicsemiconductor/from-env"
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from "aws-lambda"
 import id128 from "id128"
 import { CC, From } from "./emails.ts"
+import { formatRegistrationDetails } from "./formatRegistrationDetails.ts"
 import { getEmailByToken } from "./getEmailByToken.ts"
 import { isEmail } from "./requestToken.ts"
 
@@ -21,12 +22,20 @@ const ses = new SESClient({})
 export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
   console.log(JSON.stringify({ event }))
 
-  const { email, code, ...rest } = JSON.parse(event.body ?? "{}")
+  const parsed: unknown = JSON.parse(event.body ?? "{}")
   const headers = {
     "Access-Control-Allow-Origin": event.headers.origin as string,
   }
 
-  if (!isEmail(email) || !isCode(code))
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+    return {
+      statusCode: 400,
+      headers,
+    }
+
+  const { email, code, ...rest } = parsed as Record<string, unknown>
+
+  if (typeof email !== "string" || typeof code !== "string" || !isEmail(email) || !isCode(code))
     return {
       statusCode: 400,
       headers,
@@ -65,6 +74,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
             Data: [
               `Hei ${maybeVerifiedEmail.name},\nthank you for registering for Codefreeze.`,
               `Your registration ID is ${id}.`,
+              `Here are the details of your registration:\n\n${formatRegistrationDetails({ email, ...rest })}`,
               `Please do no hesitate to reach out to us if you have any questions.`,
               `❄`,
               ``,
