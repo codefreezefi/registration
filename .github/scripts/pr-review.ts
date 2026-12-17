@@ -13,10 +13,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const stringValue = (value: unknown): string | undefined =>
   typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
 
-const envValue = (name: string): string | undefined => {
-  const value = process.env[name]
-  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined
-}
+const envValue = (name: string): string | undefined => stringValue(process.env[name])
 
 const requiredEnv = (name: string): string => {
   const value = envValue(name)
@@ -142,19 +139,8 @@ const parseFinding = (value: unknown): ReviewFinding => {
 }
 
 const parseReview = (text: string): ReviewResult => {
-  const unfenced = text
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim()
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(unfenced) as unknown
-  } catch {
-    const start = unfenced.indexOf("{")
-    const end = unfenced.lastIndexOf("}")
-    if (start === -1 || end <= start) throw new Error("Agent reply is not JSON")
-    parsed = JSON.parse(unfenced.slice(start, end + 1)) as unknown
-  }
+  const json = /\{[\s\S]*\}/.exec(text)?.[0] ?? text.trim()
+  const parsed = parseJson(json, "Agent reply")
   if (!isRecord(parsed)) throw new Error("Agent reply is not a JSON object")
   const findings = Array.isArray(parsed.findings) ? parsed.findings.map(parseFinding) : []
   return {
