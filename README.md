@@ -10,15 +10,25 @@ Registration frontend for [Codefreeze](https://codefreeze.fi)
 
 The project depends on `@codefreezefi/opengeni-agents` from GitHub Packages.
 Create a GitHub token with `read:packages` and make it available as
-`NODE_AUTH_TOKEN` before installing dependencies:
+`NODE_AUTH_TOKEN`. With the [GitHub CLI](https://cli.github.com/) installed,
+you can authenticate and export the token from the shell:
 
 ```sh
-export NODE_AUTH_TOKEN=...
-npm ci
+gh auth login --scopes read:packages
+export NODE_AUTH_TOKEN=$(gh auth token)
 ```
 
-The `.npmrc` file points the `@codefreezefi` scope at
-`https://npm.pkg.github.com`.
+If you are already logged in to `gh`, add the scope to your existing token
+instead:
+
+```sh
+gh auth refresh --scopes read:packages
+export NODE_AUTH_TOKEN=$(gh auth token)
+```
+
+The project `.npmrc` points the `@codefreezefi` scope at
+`https://npm.pkg.github.com` and reads the token from `NODE_AUTH_TOKEN`, so
+both `npm ci` and `ncu -i` authenticate as long as the variable is exported.
 
 ## PR review
 
