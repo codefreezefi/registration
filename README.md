@@ -41,8 +41,7 @@ check fails when its agent reports findings.
 The command sends the PR description, the diff, the current README, the
 dependency report, and relevant existing test files to the agents.
 
-The `PR improvement` workflow runs after a failed `PR review` run. The workflow
-also runs manually with a pull request number. It runs the
+The `PR improvement` workflow runs after a `PR review` run. It runs the
 `pr-review-improvement` agent (GLM 5.3 Flash), applies the fixes, and pushes a
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
