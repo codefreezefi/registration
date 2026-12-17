@@ -14,6 +14,7 @@ concurrency:
 
 permissions:
   contents: read
+  packages: read
   pull-requests: write
 
 jobs:
@@ -29,16 +30,20 @@ jobs:
         with:
           node-version: ">=26.15.0 <27.0.0"
           cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@codefreezefi"
 
       - name: Install NPM version specified in package.json
         uses: ./.github/actions/install-npm
 
       - name: Install dependencies
         run: npm ci --no-audit
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run pr-review-clarity
         env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID || 'c91a0b0c-09fc-42f4-9ab3-59539e598f34' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node .github/scripts/pr-review.ts
+        run: npx --no-install opengeni-pr-review
