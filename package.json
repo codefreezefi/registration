@@ -9,6 +9,7 @@
     "lint": "oxlint"
   },
   "dependencies": {
+    "@opengeni/sdk": "6.48.0",
     "@sentry/solid": "11.27.0",
     "bootstrap": "5.3.9",
     "lucide": "1.92.0",
