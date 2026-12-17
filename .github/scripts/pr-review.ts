@@ -44,7 +44,7 @@ const repository =
   (isRecord(event.repository) ? stringValue(event.repository.full_name) : undefined)
 if (repository === undefined) throw new Error("GITHUB_REPOSITORY is required")
 
-const number = typeof pr.number === "number" ? pr.number : event.number
+const number = pr.number
 const base = isRecord(pr.base) ? pr.base : {}
 const head = isRecord(pr.head) ? pr.head : {}
 const baseSha = stringValue(base.sha)
@@ -210,6 +210,19 @@ if (summaryPath !== undefined) {
   appendFileSync(summaryPath, `${comment}\n`)
 }
 
+type ReviewComment = {
+  id: number
+  body: string
+  user: { login: string }
+}
+
+const isReviewComment = (candidate: unknown): candidate is ReviewComment =>
+  isRecord(candidate) &&
+  typeof candidate.body === "string" &&
+  candidate.body.includes(COMMENT_MARKER) &&
+  isRecord(candidate.user) &&
+  candidate.user.login === "github-actions[bot]"
+
 const token = envValue("GITHUB_TOKEN")
 if (token !== undefined) {
   const headers = {
@@ -226,16 +239,7 @@ if (token !== undefined) {
       throw new Error(`listing comments failed with HTTP ${listResponse.status}`)
     }
     const comments = parseJson(await listResponse.text(), "GitHub comments response")
-    const existing = Array.isArray(comments)
-      ? comments.find(
-          (candidate): candidate is { id: number; body: string; user: { login: string } } =>
-            isRecord(candidate) &&
-            typeof candidate.body === "string" &&
-            candidate.body.includes(COMMENT_MARKER) &&
-            isRecord(candidate.user) &&
-            candidate.user.login === "github-actions[bot]",
-        )
-      : undefined
+    const existing = Array.isArray(comments) ? comments.find(isReviewComment) : undefined
     const response =
       existing === undefined
         ? await fetch(commentsUrl, {
