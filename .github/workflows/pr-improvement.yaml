@@ -1,0 +1,68 @@
+name: PR improvement
+
+on:
+  workflow_run:
+    workflows:
+      - PR review
+    types:
+      - completed
+  workflow_dispatch:
+    inputs:
+      pr-number:
+        description: Pull request number
+        required: true
+        type: string
+
+concurrency:
+  group: pr-improvement-${{ github.event.workflow_run.pull_requests[0].number || inputs['pr-number'] }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+  pull-requests: write
+
+jobs:
+  improve:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'failure' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.pull_requests[0].number != null)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs['pr-number']) || github.event.workflow_run.head_branch }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ">=26.15.0 <27.0.0"
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@codefreezefi"
+
+      - name: Install NPM version specified in package.json
+        uses: ./.github/actions/install-npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run PR improvement agent
+        env:
+          PR_NUMBER: ${{ inputs['pr-number'] || github.event.workflow_run.pull_requests[0].number }}
+          OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
+          OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --no-install opengeni-pr-improve
