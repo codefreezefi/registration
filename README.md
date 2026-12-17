@@ -6,6 +6,35 @@
 
 Registration frontend for [Codefreeze](https://codefreeze.fi)
 
+## Local setup
+
+The project depends on `@codefreezefi/opengeni-agents` from GitHub Packages.
+Create a GitHub token with `read:packages` and make it available as
+`NODE_AUTH_TOKEN` before installing dependencies:
+
+```sh
+export NODE_AUTH_TOKEN=...
+npm ci
+```
+
+The `.npmrc` file points the `@codefreezefi` scope at
+`https://npm.pkg.github.com`.
+
+## PR review
+
+The `PR review` workflow runs the `opengeni-pr-review` command from
+`@codefreezefi/opengeni-agents` on every pull request. The command runs the
+Opengeni `pr-review-clarity` agent, posts the findings as a PR comment, and
+fails the check when the agent reports findings.
+
+Configure the repository with:
+
+- Secret `OPENGENI_API_KEY`: an organization API key with `workspace:read`,
+  `agents:read`, `sessions:create`, `sessions:read`, `sessions:control` and
+  `stream:view`.
+- Variable `OPENGENI_WORKSPACE_ID`: the Codefreeze workspace id
+  `c91a0b0c-09fc-42f4-9ab3-59539e598f34`.
+
 ## Auto-approval of returning participants
 
 After a registration is stored, a post-registration hook (`lambdas/autoApprove.ts`)

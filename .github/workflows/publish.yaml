@@ -5,6 +5,10 @@ on:
     branches:
       - saga
 
+permissions:
+  contents: read
+  packages: read
+
 env:
   CONFIRM_EMAIL_API: https://eqsnu5vulz4yiwnjfk5vwsihvm0fdmaa.lambda-url.eu-north-1.on.aws/
   REQUEST_TOKEN_API: https://hudtehuc4xzj3w2i5bngeiuele0qbdit.lambda-url.eu-north-1.on.aws/
@@ -24,12 +28,16 @@ jobs:
         with:
           node-version: ">=26.15.0 <27.0.0"
           cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: "@codefreezefi"
 
       - name: Install NPM version specified in package.json
         uses: ./.github/actions/install-npm
 
       - name: Install dependencies
         run: npm ci --no-audit
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compile TypeScript
         run: npx tsc
