@@ -19,7 +19,7 @@ jobs:
         fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
         github.event.comment.author_association
       )
-    uses: codefreezefi/registration/.github/workflows/geni-token.yaml@saga
+    uses: ./.github/workflows/geni-token.yaml
     secrets: inherit
 
   address-comments:
