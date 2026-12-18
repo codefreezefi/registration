@@ -1,0 +1,23 @@
+name: Create Geni token
+description: Creates a Geni GitHub App installation token for this repository.
+
+outputs:
+  token:
+    description: Geni GitHub App installation token.
+    value: ${{ steps.create.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Create Geni installation token
+      id: create
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ vars.GENI_APP_CLIENT_ID }}
+        private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
+        permission-contents: write
+        permission-issues: write
+        permission-metadata: read
+        permission-packages: read
+        permission-pull-requests: write
+        permission-workflows: write

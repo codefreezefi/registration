@@ -53,8 +53,7 @@ every repository in the organization.
 Create the app. Store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY`. The [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
 in the `@codefreezefi/opengeni-agents` repository describes the steps.
 
-The `geni-token` reusable workflow creates the installation token once, and both
-the `PR improvement` and `geni-command` workflows reuse the same token. The
+Each workflow creates its own Geni installation token in the same job. The
 `geni-improve` composite action runs the same agent step in both workflows.
 
 Mention the bot in a PR comment to send an instruction:
