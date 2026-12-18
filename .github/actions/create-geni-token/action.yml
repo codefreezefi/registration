@@ -13,6 +13,12 @@ outputs:
   token:
     description: Geni GitHub App installation token.
     value: ${{ steps.create.outputs.token }}
+  committer-name:
+    description: Git user name of the Geni bot user.
+    value: ${{ steps.identity.outputs.name }}
+  committer-email:
+    description: Git email of the Geni bot user.
+    value: ${{ steps.identity.outputs.email }}
 
 runs:
   using: composite
@@ -29,3 +35,14 @@ runs:
         permission-packages: read
         permission-pull-requests: write
         permission-workflows: write
+
+    - name: Look up the Geni bot user
+      id: identity
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.create.outputs.token }}
+        APP_SLUG: ${{ steps.create.outputs.app-slug }}
+      run: |
+        user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+        echo "name=${APP_SLUG}[bot]" >> "$GITHUB_OUTPUT"
+        echo "email=${user_id}+${APP_SLUG}[bot]@users.noreply.github.com" >> "$GITHUB_OUTPUT"
