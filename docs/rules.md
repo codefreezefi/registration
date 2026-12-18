@@ -31,7 +31,8 @@ The rules use the style of ASD-STE100 (Simplified Technical English):
   system shall answer with status 409 when the user does not wait.
   _(lambdas/registerEmailToken.ts, src/registration/Email.tsx)_
 - **EV8** The user interface shall tell the user to wait 5 minutes between two
-  code requests. _(src/registration/Email.tsx)_
+  code requests. This message is intentionally more cautious than the limit
+  of rule EV7. _(src/registration/Email.tsx)_
 - **EV9** The verification code that the user gives must match this pattern:
   `^\w{6}$`. _(src/registration/Email.tsx)_
 - **EV10** The system shall answer with status 400 when the given code and
