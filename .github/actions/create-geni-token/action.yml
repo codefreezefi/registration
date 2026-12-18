@@ -1,6 +1,14 @@
 name: Create Geni token
 description: Creates a Geni GitHub App installation token for this repository.
 
+inputs:
+  client-id:
+    description: Client ID of the codefreeze-geni GitHub App.
+    required: true
+  private-key:
+    description: Private key of the codefreeze-geni GitHub App.
+    required: true
+
 outputs:
   token:
     description: Geni GitHub App installation token.
@@ -13,8 +21,8 @@ runs:
       id: create
       uses: actions/create-github-app-token@v3
       with:
-        client-id: ${{ vars.GENI_APP_CLIENT_ID }}
-        private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
+        client-id: ${{ inputs.client-id }}
+        private-key: ${{ inputs.private-key }}
         permission-contents: write
         permission-issues: write
         permission-metadata: read
