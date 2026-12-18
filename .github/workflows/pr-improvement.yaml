@@ -7,6 +7,10 @@ on:
     types:
       - completed
 
+concurrency:
+  group: pr-improvement-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
 jobs:
   improve:
     if: github.event.workflow_run.head_repository.full_name == github.repository
@@ -40,7 +44,6 @@ jobs:
 
       - name: Run PR improvement agent
         env:
-          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
