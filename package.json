@@ -9,7 +9,7 @@
     "lint": "oxlint"
   },
   "dependencies": {
-    "@codefreezefi/opengeni-agents": "0.5.1",
+    "@codefreezefi/opengeni-agents": "0.5.2",
     "@sentry/solid": "11.28.0",
     "bootstrap": "5.3.9",
     "lucide": "1.94.0",
