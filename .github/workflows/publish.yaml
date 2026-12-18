@@ -48,6 +48,8 @@ jobs:
       - name: Check if source code is properly formatted
         run: npx oxfmt --check
 
+      - run: npm test
+
       - name: Build
         run: npm run build
 

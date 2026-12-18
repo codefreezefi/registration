@@ -1,7 +1,7 @@
 # registration.codefreeze.fi
 
 [![Renovate](https://img.shields.io/badge/renovate-enabled-brightgreen.svg)](https://renovatebot.com)
-[![code style: oxfmt](https://img.shields.io/badge/code_style-oxfmt-32f3e9.svg)](https://oxc.rs/docs/guide/usage/formatter.html)
+[![code style: oxfmt](https://img.shields.io/badge/code_style-oxfmt-32f3f9.svg)](https://oxc.rs/docs/guide/usage/formatter.html)
 [![Oxlint](https://img.shields.io/badge/Ox-lint-blue.svg)](https://oxc.rs/docs/guide/usage/linter.html)
 
 Registration frontend for [Codefreeze](https://codefreeze.fi)
@@ -96,3 +96,7 @@ Codefreeze edition to it, just like a manual approval would.
 
 This hook is not inline with the registration flow, it is triggered by the
 registrations table stream and cannot delay or fail a registration.
+
+## Confirmation email
+
+The confirmation email includes the details of the registration. It lists the name, the email address, the pronouns, the profile links, the profile visibility, the Code of Conduct confirmations, and the invitation letter choice.
