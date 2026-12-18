@@ -22,6 +22,12 @@ inputs:
   NODE_AUTH_TOKEN:
     description: GitHub token used by npx to authenticate to GitHub Packages.
     required: true
+  COMMITTER_NAME:
+    description: Git user name for the improvement commits.
+    required: true
+  COMMITTER_EMAIL:
+    description: Git email for the improvement commits.
+    required: true
 
 runs:
   using: composite
@@ -43,4 +49,6 @@ runs:
         OPENGENI_IMPROVEMENT_FORCE: ${{ inputs.FORCE }}
         GITHUB_TOKEN: ${{ inputs.GITHUB_TOKEN }}
         NODE_AUTH_TOKEN: ${{ inputs.NODE_AUTH_TOKEN }}
+        OPENGENI_COMMITTER_NAME: ${{ inputs.COMMITTER_NAME }}
+        OPENGENI_COMMITTER_EMAIL: ${{ inputs.COMMITTER_EMAIL }}
       run: npx --yes --package=@codefreezefi/opengeni-agents@0.5.1 opengeni-pr-improve

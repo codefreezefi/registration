@@ -64,3 +64,5 @@ jobs:
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMITTER_NAME: ${{ steps.geni.outputs.committer-name }}
+          COMMITTER_EMAIL: ${{ steps.geni.outputs.committer-email }}
