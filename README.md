@@ -90,4 +90,4 @@ registrations table stream and cannot delay or fail a registration.
 
 ## Confirmation email
 
-The confirmation email after registration includes the submitted registration details. It includes the name, email, pronouns, profile links, and profile visibility. It also includes the Code of Conduct confirmations and the invitation letter choice.
+The confirmation email after registration includes the submitted registration details. It includes the name, email, pronouns, profile photo, profile links, and profile visibility. It also includes the Code of Conduct confirmations and the invitation letter choice.
