@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { DynamoDBClient, PutItemCommand } from "@aws-sdk/client-dynamodb"
-import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses"
+import { PutItemCommand } from "@aws-sdk/client-dynamodb"
+import { SendEmailCommand } from "@aws-sdk/client-ses"
 import type { APIGatewayProxyEventV2 } from "aws-lambda"
 import type { RegisterDependencies } from "./register.ts"
 
@@ -105,5 +105,32 @@ describe("register handler", () => {
       emailBody?.includes("Name: Alex Doe"),
       `confirmation email does not include the registration details: ${emailBody}`,
     )
+  })
+
+  it("returns 400 and stores nothing when email verification fails", async () => {
+    const putItems: PutItemCommand[] = []
+    const sentEmails: SendEmailCommand[] = []
+
+    const register = registerHandler({
+      db: {
+        send: async (command: PutItemCommand) => {
+          putItems.push(command)
+        },
+      },
+      ses: {
+        send: async (command: SendEmailCommand) => {
+          sentEmails.push(command)
+        },
+      },
+      byToken: async () => ({ error: "invalid token" }),
+    } as unknown as RegisterDependencies)
+
+    const response = await register(
+      eventWithBody(JSON.stringify({ email: "alex@example.com", code: "ABC123" })),
+    )
+
+    assert.equal(response.statusCode, 400)
+    assert.equal(putItems.length, 0)
+    assert.equal(sentEmails.length, 0)
   })
 })
