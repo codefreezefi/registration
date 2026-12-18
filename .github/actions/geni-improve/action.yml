@@ -51,4 +51,4 @@ runs:
         NODE_AUTH_TOKEN: ${{ inputs.NODE_AUTH_TOKEN }}
         OPENGENI_COMMITTER_NAME: ${{ inputs.COMMITTER_NAME }}
         OPENGENI_COMMITTER_EMAIL: ${{ inputs.COMMITTER_EMAIL }}
-      run: npx --yes --package=@codefreezefi/opengeni-agents@0.5.1 opengeni-pr-improve
+      run: npx --yes --package=@codefreezefi/opengeni-agents@0.5.2 opengeni-pr-improve
