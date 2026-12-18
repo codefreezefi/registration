@@ -1,0 +1,46 @@
+name: Run Geni PR improvement
+description: Runs the Opengeni improvement agent and pushes the resulting commits.
+
+inputs:
+  PR_NUMBER:
+    description: Pull request number to improve.
+    required: false
+    default: ""
+  FORCE:
+    description: Set to "true" to bypass the automatic three-attempt limit.
+    required: false
+    default: "false"
+  OPENGENI_API_KEY:
+    description: Opengeni API key with permission to run agents.
+    required: true
+  OPENGENI_WORKSPACE_ID:
+    description: Opengeni workspace ID.
+    required: true
+  GITHUB_TOKEN:
+    description: GitHub App installation token used to read and update PR data.
+    required: true
+  NODE_AUTH_TOKEN:
+    description: GitHub token used by npx to authenticate to GitHub Packages.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ">=26.15.0 <27.0.0"
+        registry-url: https://npm.pkg.github.com
+        scope: "@codefreezefi"
+
+    - name: Run PR improvement agent
+      shell: bash
+      env:
+        PR_NUMBER: ${{ inputs.PR_NUMBER }}
+        OPENGENI_API_KEY: ${{ inputs.OPENGENI_API_KEY }}
+        OPENGENI_WORKSPACE_ID: ${{ inputs.OPENGENI_WORKSPACE_ID }}
+        OPENGENI_TRIGGER_REVIEW: push
+        OPENGENI_IMPROVEMENT_FORCE: ${{ inputs.FORCE }}
+        GITHUB_TOKEN: ${{ inputs.GITHUB_TOKEN }}
+        NODE_AUTH_TOKEN: ${{ inputs.NODE_AUTH_TOKEN }}
+      run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve

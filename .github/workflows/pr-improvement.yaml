@@ -29,17 +29,9 @@ jobs:
           fetch-depth: 0
           token: ${{ needs.geni-token.outputs.token }}
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/geni-improve
         with:
-          node-version: ">=26.15.0 <27.0.0"
-          registry-url: https://npm.pkg.github.com
-          scope: "@codefreezefi"
-
-      - name: Run PR improvement agent
-        env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
-          OPENGENI_TRIGGER_REVIEW: push
           GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve

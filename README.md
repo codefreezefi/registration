@@ -73,7 +73,7 @@ gh secret set GENI_APP_PRIVATE_KEY   --org codefreezefi   --visibility all
 ```
 
 The `geni-token` reusable workflow creates the installation token once, and both
-the `PR improvement` and `geni-command` workflows reuse the same token.
+the `PR improvement` and `geni-command` workflows reuse the same token. The `geni-improve` composite action runs the same agent step in those workflows.
 The `geni-command` workflow replies to:
 
 ```text

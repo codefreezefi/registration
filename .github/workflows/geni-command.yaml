@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  command:
+  geni-token:
     if: >-
       github.event.issue.pull_request != null &&
       contains(github.event.comment.body, '@geni') &&
@@ -23,14 +23,14 @@ jobs:
     secrets: inherit
 
   address-comments:
-    needs: command
-    if: needs.command.result == 'success'
+    needs: geni-token
+    if: needs.geni-token.result == 'success'
     runs-on: ubuntu-latest
 
     steps:
       - name: Check pull request origin
         env:
-          GH_TOKEN: ${{ needs.command.outputs.token }}
+          GH_TOKEN: ${{ needs.geni-token.outputs.token }}
         run: |
           head_repo="$(gh api "/repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}" --jq .head.repo.full_name)"
           if [ "$head_repo" != "${{ github.repository }}" ]; then
@@ -40,7 +40,7 @@ jobs:
 
       - name: React to the command
         env:
-          GH_TOKEN: ${{ needs.command.outputs.token }}
+          GH_TOKEN: ${{ needs.geni-token.outputs.token }}
         run: |
           gh api \
             -X POST \
@@ -51,21 +51,13 @@ jobs:
         with:
           ref: refs/pull/${{ github.event.issue.number }}/head
           fetch-depth: 0
-          token: ${{ needs.command.outputs.token }}
+          token: ${{ needs.geni-token.outputs.token }}
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/geni-improve
         with:
-          node-version: ">=26.15.0 <27.0.0"
-          registry-url: https://npm.pkg.github.com
-          scope: "@codefreezefi"
-
-      - name: Run PR improvement agent on command
-        env:
+          PR_NUMBER: ${{ github.event.issue.number }}
+          FORCE: "true"
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
-          OPENGENI_TRIGGER_REVIEW: push
-          OPENGENI_IMPROVEMENT_FORCE: "true"
-          GITHUB_TOKEN: ${{ needs.command.outputs.token }}
-          PR_NUMBER: ${{ github.event.issue.number }}
+          GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve
