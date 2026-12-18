@@ -34,7 +34,8 @@ The rules use the style of ASD-STE100 (Simplified Technical English):
   code requests. This message is intentionally more cautious than the limit
   of rule EV7. _(src/registration/Email.tsx)_
 - **EV9** The verification code that the user gives must match this pattern:
-  `^\w{6}$`. _(src/registration/Email.tsx)_
+  `^\w{6}$`. This acceptance pattern is intentionally wider than the codes
+  that rule EV4 generates. _(src/registration/Email.tsx)_
 - **EV10** The system shall answer with status 400 when the given code and
   the stored code are not the same. _(lambdas/confirmEmail.ts,
   lambdas/getEmailByToken.ts)_
