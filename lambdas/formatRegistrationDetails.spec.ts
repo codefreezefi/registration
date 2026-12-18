@@ -38,6 +38,20 @@ describe("formatRegistrationDetails", () => {
     )
   })
 
+  it("renders a profile photo given as a URL instance", () => {
+    assert.equal(
+      formatRegistrationDetails({
+        name: "Alex Doe",
+        photo: new URL("https://example.com/photo.jpeg"),
+      }),
+      [
+        "Name: Alex Doe",
+        "Profile photo: https://example.com/photo.jpeg",
+        "Public profile: yes",
+      ].join("\n"),
+    )
+  })
+
   it("omits unset fields and reports a disabled public profile", () => {
     assert.equal(
       formatRegistrationDetails({
