@@ -106,7 +106,7 @@ The rules use the style of ASD-STE100 (Simplified Technical English):
   off the public profile. _(src/registration/Profile.tsx)_
 - **PP3** The user can give these profile links: photo, homepage, Mastodon,
   LinkedIn, Matrix, and GitHub. _(src/registration/Profile.tsx)_
-- **PP5** Each profile link must be a valid URL that matches the pattern for
+- **PP4** Each profile link must be a valid URL that matches the pattern for
   its type:
   - photo, homepage: `^http?s://.+` (the web browser reads these as `https://` links)
   - Mastodon: `^https://server/@user`
@@ -116,35 +116,35 @@ The rules use the style of ASD-STE100 (Simplified Technical English):
 
   _(src/registration/Profile.tsx)_
 
-- **PP6** The system shall ignore a profile link field that is empty.
+- **PP5** The system shall ignore a profile link field that is empty.
   _(src/registration/Profile.tsx)_
-- **PP7** The system shall download the photo when a new registration has a
+- **PP6** The system shall download the photo when a new registration has a
   photo URL. _(lambdas/generateThumbnail.ts)_
-- **PP8** The system shall make from each photo a square thumbnail: 250 by
+- **PP7** The system shall make from each photo a square thumbnail: 250 by
   250 pixels, center crop, WebP format, quality 80. _(lambdas/generateThumbnail.ts)_
-- **PP9** The system shall remove the metadata (EXIF) from each thumbnail.
+- **PP8** The system shall remove the metadata (EXIF) from each thumbnail.
   _(lambdas/generateThumbnail.ts)_
-- **PP10** The system shall store each thumbnail in the public images bucket.
+- **PP9** The system shall store each thumbnail in the public images bucket.
   _(lambdas/generateThumbnail.ts)_
-- **PP11** The system shall tell the browser to cache each thumbnail for one
+- **PP10** The system shall tell the browser to cache each thumbnail for one
   year. _(lambdas/generateThumbnail.ts)_
-- **PP12** The system shall store the thumbnail URL in the registration as
+- **PP11** The system shall store the thumbnail URL in the registration as
   `photoThumbnail`. _(lambdas/generateThumbnail.ts)_
-- **PP13** The public profiles API shall give the public profiles of one
+- **PP12** The public profiles API shall give the public profiles of one
   edition. The default edition is the current year. _(lambdas/listPublicProfiles.ts)_
-- **PP14** The public profiles API shall not send records where the user
+- **PP13** The public profiles API shall not send records where the user
   turned off the public profile. _(lambdas/listPublicProfiles.ts)_
-- **PP15** The public profiles API shall send only these fields: name,
+- **PP14** The public profiles API shall send only these fields: name,
   pronouns, photoThumbnail, homepage, Mastodon, LinkedIn, Matrix, and GitHub.
   _(lambdas/listPublicProfiles.ts)_
-- **PP16** The public profiles API shall send the number of registrations
+- **PP15** The public profiles API shall send the number of registrations
   without a public profile. _(lambdas/listPublicProfiles.ts)_
-- **PP17** The public profiles API shall tell the browser to cache the answer
+- **PP16** The public profiles API shall tell the browser to cache the answer
   for 10 minutes. _(lambdas/listPublicProfiles.ts)_
-- **PP18** The system shall send an email when a registration gets a Codefreeze
+- **PP17** The system shall send an email when a registration gets a Codefreeze
   edition and has a public profile. The email tells that the public profile is
   now live. _(lambdas/onPublish.ts, cdk/PublicProfiles.ts)_
-- **PP19** The system shall not send this email when the edition did not
+- **PP18** The system shall not send this email when the edition did not
   change. _(lambdas/onPublish.ts)_
 
 ## Participants list
