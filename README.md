@@ -77,6 +77,12 @@ Configure the repository with:
 - Variable `OPENGENI_WORKSPACE_ID`: the Codefreeze workspace id
   `c91a0b0c-09fc-42f4-9ab3-59539e598f34`.
 
+## Workflow lint
+
+The `Actionlint` workflow checks the GitHub Actions workflow files in
+`.github/workflows` with actionlint. The workflow runs on every pull request
+and on every push to `saga`. The check fails when actionlint reports an error.
+
 ## Auto-approval of returning participants
 
 After a registration is stored, a post-registration hook (`lambdas/autoApprove.ts`)
