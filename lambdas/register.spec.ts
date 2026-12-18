@@ -24,6 +24,11 @@ describe("register handler request body validation", () => {
     assert.equal(res.statusCode, 400)
   })
 
+  it("rejects a JSON string body", async () => {
+    const res = await invoke(JSON.stringify("hello"))
+    assert.equal(res.statusCode, 400)
+  })
+
   it("rejects a numeric email", async () => {
     const res = await invoke(JSON.stringify({ email: 123, code: "123456" }))
     assert.equal(res.statusCode, 400)
@@ -31,6 +36,16 @@ describe("register handler request body validation", () => {
 
   it("rejects a numeric code", async () => {
     const res = await invoke(JSON.stringify({ email: "alex@example.com", code: 123456 }))
+    assert.equal(res.statusCode, 400)
+  })
+
+  it("rejects an invalid email address", async () => {
+    const res = await invoke(JSON.stringify({ email: "not-an-email", code: "123456" }))
+    assert.equal(res.statusCode, 400)
+  })
+
+  it("rejects an invalid code", async () => {
+    const res = await invoke(JSON.stringify({ email: "alex@example.com", code: "not-a-code" }))
     assert.equal(res.statusCode, 400)
   })
 })

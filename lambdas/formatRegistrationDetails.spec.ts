@@ -69,7 +69,25 @@ describe("formatRegistrationDetails", () => {
         homepage: { nested: "value" },
         pronouns: "",
       }),
-      ["Name: Alex Doe", "Email: alex@example.com", "Public profile: yes"].join("\n"),
+      ["Name: Alex Doe", "Email: alex@example.com"].join("\n"),
+    )
+  })
+
+  it("omits the public profile line when the value is not a boolean", () => {
+    assert.equal(
+      formatRegistrationDetails({
+        name: "Alex Doe",
+        email: "alex@example.com",
+        publicProfile: "yes",
+        codeOfConductAccepted: true,
+        needsInvitationLetter: false,
+      }),
+      [
+        "Name: Alex Doe",
+        "Email: alex@example.com",
+        "Code of Conduct accepted: yes",
+        "Visa invitation letter requested: no",
+      ].join("\n"),
     )
   })
 })
