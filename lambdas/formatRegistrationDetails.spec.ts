@@ -70,7 +70,7 @@ describe("formatRegistrationDetails", () => {
         photo: new URL("https://example.com/photo.jpeg"),
         pronouns: "",
       }),
-      ["Name: Alex Doe", "Email: alex@example.com", "Public profile: yes"].join("\n"),
+      ["Name: Alex Doe", "Email: alex@example.com"].join("\n"),
     )
   })
 })
