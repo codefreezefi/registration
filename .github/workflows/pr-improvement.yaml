@@ -7,11 +7,6 @@ on:
     types:
       - completed
 
-permissions:
-  contents: read
-  packages: read
-  pull-requests: write
-
 jobs:
   improve:
     if: github.event.workflow_run.head_repository.full_name == github.repository
