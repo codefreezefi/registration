@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { formatRegistrationDetails } from "./formatRegistrationDetails.ts"
+import { formatRegistrationDetails } from "formatRegistrationDetails.ts"
 
 describe("formatRegistrationDetails", () => {
   it("includes all provided registration details", () => {
@@ -56,6 +56,18 @@ describe("formatRegistrationDetails", () => {
         "Travel party informed about Code of Conduct: yes",
         "Visa invitation letter requested: no",
       ].join("\n"),
+    )
+  })
+
+  it("omits boolean fields that hold non-boolean values", () => {
+    assert.equal(
+      formatRegistrationDetails({
+        name: "Alex Doe",
+        email: "alex@example.com",
+        codeOfConductAccepted: "yes",
+        needsInvitationLetter: 1,
+      }),
+      ["Name: Alex Doe", "Email: alex@example.com", "Public profile: yes"].join("\n"),
     )
   })
 
