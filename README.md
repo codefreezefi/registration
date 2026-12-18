@@ -56,7 +56,7 @@ Configure the repository with:
 
 ## Registration confirmation email
 
-After a registration is stored, the system sends a confirmation email to the registered address. The email contains the registration ID and the submitted registration details. The details include the name, the email address, the pronouns, and the profile links. The details also include the profile visibility, the Code of Conduct confirmations, and the invitation letter choice.
+After the system stores a registration, it sends a confirmation email to the registered address. The email contains the registration ID and the submitted registration details. The details include the name, the email address, the pronouns, and the profile links. The details also include the profile visibility, the Code of Conduct confirmations, and the invitation letter choice.
 
 ## Auto-approval of returning participants
 
