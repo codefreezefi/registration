@@ -24,6 +24,10 @@ describe("register handler validation", () => {
     assert.equal(await statusCode("[]"), 400)
   })
 
+  it("rejects a body that is a primitive", async () => {
+    assert.equal(await statusCode("42"), 400)
+  })
+
   it("rejects a body where the email is not a string", async () => {
     assert.equal(
       await statusCode(JSON.stringify({ email: 123, code: "x" })),
