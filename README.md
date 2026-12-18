@@ -32,25 +32,26 @@ both `npm ci` and `ncu -i` authenticate as long as the variable is exported.
 
 ## PR review
 
-The `PR review` workflow runs the `opengeni-pr-review` command from
-`@codefreezefi/opengeni-agents` on every pull request. The workflow runs four
-Opengeni agents: clarity, documentation, security, and test coverage. Each
-agent runs as a separate check and posts its findings as a PR comment. Each
-check fails when its agent reports findings.
+The `PR review` workflow runs four Opengeni agents: clarity, documentation,
+security, and test coverage. The agents use DeepSeek V4 Flash. Each agent runs
+as a separate check and posts its findings to a PR comment. A check fails when
+its agent reports findings.
 
 The command sends the PR description, the diff, the current README, the
 dependency report, and relevant existing test files to the agents.
 
 The `PR improvement` workflow runs after a `PR review` run. It runs the
-`pr-review-improvement` agent (GLM 5.3 Flash), applies the fixes, and pushes a
-commit to the PR branch. The workflow stops after three improvement commits on
-a pull request to prevent an endless loop.
+`pr-review-improvement` agent (GLM 5.3). The runner makes one commit for each
+review finding. An improvement attempt can make several commits. Improvement
+commits show `codefreeze-geni[bot]` as the author. The workflow stops after
+three improvement attempts.
 
-A GitHub App named `codefreeze-geni` authenticates the improvement commits. Its bot
-account, `codefreeze-geni[bot]`, replaces a personal access token. One app can serve
-every repository in the organization.
+A GitHub App named `codefreeze-geni` authenticates the improvement pushes. Its
+bot account, `codefreeze-geni[bot]`, replaces a personal-access token. One app
+can serve every repository in the organization.
 
-Create the app. Store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY`. The [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
+Create the app. Store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY`. The
+[Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
 in the `@codefreezefi/opengeni-agents` repository describes the steps.
 
 Each workflow creates its own Geni installation token in the same job. The
@@ -64,11 +65,9 @@ Mention the bot in a PR comment to send an instruction:
 
 The runner passes any text after `@codefreeze-geni` to the agent, and the agent
 decides what to do. Trusted collaborators can use the command. If no text
-follows the mention, the agent addresses the review comments.
-
-The command lets the improvement agent run once more after three automatic
-attempts. The bot reacts with the eyes emoji and then applies the fixes. It
-only processes pull requests from this repository.
+follows the mention, the agent addresses the review comments. The command
+bypasses the three-attempt limit. The bot reacts with the eyes emoji and then
+applies the fixes. It only processes pull requests from this repository.
 
 Configure the repository with:
 
