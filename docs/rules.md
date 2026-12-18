@@ -106,8 +106,8 @@ The rules use the style of ASD-STE100 (Simplified Technical English):
   off the public profile. _(src/registration/Profile.tsx)_
 - **PP3** The user can give these profile links: photo, homepage, Mastodon,
   LinkedIn, Matrix, and GitHub. _(src/registration/Profile.tsx)_
-- **PP4** Each profile link must be a valid URL. _(src/registration/Profile.tsx)_
-- **PP5** The profile links shall match these patterns:
+- **PP5** Each profile link must be a valid URL that matches the pattern for
+  its type:
   - photo, homepage: `^http?s://.+` (the web browser reads these as `https://` links)
   - Mastodon: `^https://server/@user`
   - LinkedIn: `^https://www.linkedin.com/in/user`
