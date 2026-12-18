@@ -1,4 +1,4 @@
-name: Geni command
+name: Codefreeze Geni command
 
 on:
   issue_comment:
@@ -13,7 +13,7 @@ jobs:
   geni-token:
     if: >-
       github.event.issue.pull_request != null &&
-      contains(github.event.comment.body, '@geni') &&
+      contains(github.event.comment.body, '@codefreeze-geni') &&
       contains(github.event.comment.body, 'address the PR comments') &&
       contains(
         fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),

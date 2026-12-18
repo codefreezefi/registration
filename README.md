@@ -46,12 +46,12 @@ The `PR improvement` workflow runs after a `PR review` run. It runs the
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
-A GitHub App named `Geni` authenticates the improvement commits. Its bot
-account, `geni[bot]`, replaces a personal-access token. One app can serve every
+A GitHub App named `codefreeze-geni` authenticates the improvement commits. Its bot
+account, `codefreeze-geni[bot]`, replaces a personal-access token. One app can serve every
 repository in the organization.
 
 Create the app and store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY` using
-the [Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-geni-github-app)
+the [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
 in the `@codefreezefi/opengeni-agents` repository.
 
 The `geni-token` reusable workflow creates the installation token once, and both
@@ -59,7 +59,7 @@ the `PR improvement` and `geni-command` workflows reuse the same token. The `gen
 The `geni-command` workflow replies to:
 
 ```text
-@geni address the PR comments
+@codefreeze-geni address the PR comments
 ```
 
 The command lets the improvement agent run once more after three automatic
