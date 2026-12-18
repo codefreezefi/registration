@@ -43,9 +43,11 @@ dependency report, and relevant existing test files to the agents.
 The `PR improvement` workflow runs after a `PR review` run. It runs the
 `pr-review-improvement` agent (GLM 5.3). The runner makes one commit for each
 review finding. The agent also addresses the review comments that people write
-on the pull request diff. An improvement attempt can make several commits.
-Improvement commits show `codefreeze-geni[bot]` as the author. The workflow
-stops after three improvement attempts.
+on the pull request diff.
+
+An improvement attempt can make several commits. Improvement commits show
+`codefreeze-geni[bot]` as the author. The workflow stops after three
+improvement attempts.
 
 A GitHub App named `codefreeze-geni` authenticates the improvement pushes. Its
 bot account, `codefreeze-geni[bot]`, replaces a personal-access token. One app
