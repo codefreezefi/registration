@@ -14,7 +14,6 @@ jobs:
     if: >-
       github.event.issue.pull_request != null &&
       contains(github.event.comment.body, '@codefreeze-geni') &&
-      contains(github.event.comment.body, 'address the PR comments') &&
       contains(
         fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
         github.event.comment.author_association
@@ -22,7 +21,7 @@ jobs:
     uses: ./.github/workflows/geni-token.yaml
     secrets: inherit
 
-  address-comments:
+  improve:
     needs: geni-token
     if: needs.geni-token.result == 'success'
     runs-on: ubuntu-latest

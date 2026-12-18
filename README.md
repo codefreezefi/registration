@@ -47,24 +47,28 @@ commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
 A GitHub App named `codefreeze-geni` authenticates the improvement commits. Its bot
-account, `codefreeze-geni[bot]`, replaces a personal-access token. One app can serve every
-repository in the organization.
+account, `codefreeze-geni[bot]`, replaces a personal access token. One app can serve
+every repository in the organization.
 
 Create the app. Store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY`. The [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
 in the `@codefreezefi/opengeni-agents` repository describes the steps.
 
 The `geni-token` reusable workflow creates the installation token once, and both
-the `PR improvement` and `geni-command` workflows reuse the same token. The `geni-improve` composite action runs the same agent step in those workflows.
-The `geni-command` workflow replies to:
+the `PR improvement` and `geni-command` workflows reuse the same token. The
+`geni-improve` composite action runs the same agent step in both workflows.
+
+Mention the bot in a PR comment to send an instruction:
 
 ```text
-@codefreeze-geni address the PR comments
+@codefreeze-geni focus only on the tests
 ```
 
+The runner passes any text after `@codefreeze-geni` to the agent, and the agent
+decides what to do. Trusted collaborators can use the command.
+
 The command lets the improvement agent run once more after three automatic
-attempts. Trusted collaborators can use the command. The bot reacts with the
-eyes emoji and then applies the fixes. It only processes pull requests from
-this repository.
+attempts. The bot reacts with the eyes emoji and then applies the fixes. It
+only processes pull requests from this repository.
 
 Configure the repository with:
 
