@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  geni-token:
+  improve:
     if: >-
       github.event.issue.pull_request != null &&
       contains(github.event.comment.body, '@codefreeze-geni') &&
@@ -18,18 +18,15 @@ jobs:
         fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
         github.event.comment.author_association
       )
-    uses: ./.github/workflows/geni-token.yaml
-    secrets: inherit
-
-  improve:
-    needs: geni-token
-    if: needs.geni-token.result == 'success'
     runs-on: ubuntu-latest
 
     steps:
+      - name: Create Geni token
+        id: geni
+        uses: ./.github/actions/create-geni-token
       - name: Check pull request origin
         env:
-          GH_TOKEN: ${{ needs.geni-token.outputs.token }}
+          GH_TOKEN: ${{ steps.geni.outputs.token }}
         run: |
           head_repo="$(gh api "/repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}" --jq .head.repo.full_name)"
           if [ "$head_repo" != "${{ github.repository }}" ]; then
@@ -39,7 +36,7 @@ jobs:
 
       - name: React to the command
         env:
-          GH_TOKEN: ${{ needs.geni-token.outputs.token }}
+          GH_TOKEN: ${{ steps.geni.outputs.token }}
         run: |
           gh api \
             -X POST \
@@ -50,7 +47,7 @@ jobs:
         with:
           ref: refs/pull/${{ github.event.issue.number }}/head
           fetch-depth: 0
-          token: ${{ needs.geni-token.outputs.token }}
+          token: ${{ steps.geni.outputs.token }}
 
       - uses: ./.github/actions/geni-improve
         with:
@@ -58,5 +55,5 @@ jobs:
           FORCE: "true"
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
-          GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
+          GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
