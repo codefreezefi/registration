@@ -64,7 +64,8 @@ Mention the bot in a PR comment to send an instruction:
 ```
 
 The runner passes any text after `@codefreeze-geni` to the agent, and the agent
-decides what to do. Trusted collaborators can use the command.
+decides what to do. Trusted collaborators can use the command. If the mention is not followed by text, the
+agent addresses the review comments.
 
 The command lets the improvement agent run once more after three automatic
 attempts. The bot reacts with the eyes emoji and then applies the fixes. It
