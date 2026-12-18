@@ -12,37 +12,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  improve:
+  geni-token:
     if: github.event.workflow_run.head_repository.full_name == github.repository
+    uses: ./.github/workflows/geni-token.yaml
+    secrets: inherit
+
+  improve:
+    needs: geni-token
+    if: needs.geni-token.result == 'success'
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: write
-      packages: read
-      pull-requests: write
 
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-          token: ${{ secrets.IMPROVEMENT_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ needs.geni-token.outputs.token }}
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/geni-improve
         with:
-          node-version: ">=26.15.0 <27.0.0"
-          cache: npm
-          registry-url: https://npm.pkg.github.com
-          scope: "@codefreezefi"
-
-      - name: Install NPM version specified in package.json
-        uses: ./.github/actions/install-npm
-
-      - name: Run PR improvement agent
-        env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENGENI_TRIGGER_REVIEW: ${{ secrets.IMPROVEMENT_TOKEN == '' && 'dispatch' || 'push' }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.4 opengeni-pr-improve

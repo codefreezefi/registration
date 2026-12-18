@@ -1,0 +1,62 @@
+name: Codefreeze Geni command
+
+on:
+  issue_comment:
+    types:
+      - created
+
+concurrency:
+  group: pr-improvement-command-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  geni-token:
+    if: >-
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '@codefreeze-geni') &&
+      contains(
+        fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'),
+        github.event.comment.author_association
+      )
+    uses: ./.github/workflows/geni-token.yaml
+    secrets: inherit
+
+  improve:
+    needs: geni-token
+    if: needs.geni-token.result == 'success'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check pull request origin
+        env:
+          GH_TOKEN: ${{ needs.geni-token.outputs.token }}
+        run: |
+          head_repo="$(gh api "/repos/${{ github.repository }}/pulls/${{ github.event.issue.number }}" --jq .head.repo.full_name)"
+          if [ "$head_repo" != "${{ github.repository }}" ]; then
+            echo "This command only works on pull requests from this repository." >&2
+            exit 1
+          fi
+
+      - name: React to the command
+        env:
+          GH_TOKEN: ${{ needs.geni-token.outputs.token }}
+        run: |
+          gh api \
+            -X POST \
+            "/repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" \
+            -F content=eyes
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+          fetch-depth: 0
+          token: ${{ needs.geni-token.outputs.token }}
+
+      - uses: ./.github/actions/geni-improve
+        with:
+          PR_NUMBER: ${{ github.event.issue.number }}
+          FORCE: "true"
+          OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
+          OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
+          GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

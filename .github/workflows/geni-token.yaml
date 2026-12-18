@@ -1,0 +1,24 @@
+on:
+  workflow_call:
+    outputs:
+      token:
+        description: GitHub App installation token for the Geni bot.
+        value: ${{ jobs.token.outputs.token }}
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    outputs:
+      token: ${{ steps.geni.outputs.token }}
+    steps:
+      - name: Create Geni installation token
+        id: geni
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GENI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-metadata: read
+          permission-packages: read
+          permission-pull-requests: write
+          permission-workflows: write

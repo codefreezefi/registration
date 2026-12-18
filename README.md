@@ -46,10 +46,30 @@ The `PR improvement` workflow runs after a `PR review` run. It runs the
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
-To remove the workflow approval prompt, add the repository secret
-`IMPROVEMENT_TOKEN`. Use a token for a repository collaborator that has write
-access to the repository. The workflow pushes improvement commits with this
-token. The push then starts the `PR review` workflow without manual approval.
+A GitHub App named `codefreeze-geni` authenticates the improvement commits. Its bot
+account, `codefreeze-geni[bot]`, replaces a personal access token. One app can serve
+every repository in the organization.
+
+Create the app. Store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY`. The [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
+in the `@codefreezefi/opengeni-agents` repository describes the steps.
+
+The `geni-token` reusable workflow creates the installation token once, and both
+the `PR improvement` and `geni-command` workflows reuse the same token. The
+`geni-improve` composite action runs the same agent step in both workflows.
+
+Mention the bot in a PR comment to send an instruction:
+
+```text
+@codefreeze-geni focus only on the tests
+```
+
+The runner passes any text after `@codefreeze-geni` to the agent, and the agent
+decides what to do. Trusted collaborators can use the command. If no text
+follows the mention, the agent addresses the review comments.
+
+The command lets the improvement agent run once more after three automatic
+attempts. The bot reacts with the eyes emoji and then applies the fixes. It
+only processes pull requests from this repository.
 
 Configure the repository with:
 
