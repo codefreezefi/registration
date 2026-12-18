@@ -12,26 +12,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  geni-token:
-    if: github.event.workflow_run.head_repository.full_name == github.repository
-    uses: ./.github/workflows/geni-token.yaml
-    secrets: inherit
-
   improve:
-    needs: geni-token
-    if: needs.geni-token.result == 'success'
+    if: github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
 
     steps:
+      - name: Create Geni installation token
+        id: geni
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GENI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-metadata: read
+          permission-packages: read
+          permission-pull-requests: write
+          permission-workflows: write
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-          token: ${{ needs.geni-token.outputs.token }}
+          token: ${{ steps.geni.outputs.token }}
 
       - uses: ./.github/actions/geni-improve
         with:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
-          GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
+          GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
