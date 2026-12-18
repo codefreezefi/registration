@@ -24,7 +24,7 @@ export const formatRegistrationDetails = (registration: Record<string, unknown>)
   add("LinkedIn", asText(registration.linkedin))
   add("Matrix", asText(registration.matrix))
   add("GitHub", asText(registration.github))
-  add("Public profile", registration.publicProfile === false ? "no" : "yes")
+  add("Public profile", asYesNo(registration.publicProfile ?? true))
   add("Code of Conduct accepted", asYesNo(registration.codeOfConductAccepted))
   add(
     "Travel party informed about Code of Conduct",
