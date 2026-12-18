@@ -1,11 +1,14 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
+import { DynamoDBClient, PutItemCommand } from "@aws-sdk/client-dynamodb"
+import { SESClient, SendEmailCommand } from "@aws-sdk/client-ses"
 import type { APIGatewayProxyEventV2 } from "aws-lambda"
+import type { RegisterDependencies } from "./register.ts"
 
 process.env["EMAILS_TABLE_NAME"] = "emails"
 process.env["REGISTRATIONS_TABLE_NAME"] = "registrations"
 
-const { handler } = await import("./register.ts")
+const { handler, registerHandler } = await import("./register.ts")
 
 const eventWithBody = (body: string): APIGatewayProxyEventV2 =>
   ({
@@ -54,5 +57,45 @@ describe("register handler request validation", () => {
     )
 
     assert.equal(response.statusCode, 400)
+  })
+})
+
+describe("register handler", () => {
+  it("stores the registration and sends the confirmation email including the registration details", async () => {
+    const putItems: PutItemCommand[] = []
+    const sentEmails: SendEmailCommand[] = []
+
+    const register = registerHandler({
+      db: {
+        send: async (command: PutItemCommand) => {
+          putItems.push(command)
+        },
+      },
+      ses: {
+        send: async (command: SendEmailCommand) => {
+          sentEmails.push(command)
+        },
+      },
+      byToken: async () => ({ name: "Alex Doe" }),
+    } as unknown as RegisterDependencies)
+
+    const response = await register(
+      eventWithBody(
+        JSON.stringify({
+          email: "alex@example.com",
+          code: "ABC123",
+          name: "Alex Doe",
+        }),
+      ),
+    )
+
+    assert.equal(response.statusCode, 201)
+    assert.equal(putItems.length, 1)
+    assert.equal(sentEmails.length, 1)
+    const emailBody = sentEmails[0]?.input.Message?.Body?.Text?.Data
+    assert.ok(
+      emailBody?.includes("Name: Alex Doe"),
+      `confirmation email does not include the registration details: ${emailBody}`,
+    )
   })
 })
