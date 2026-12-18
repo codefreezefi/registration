@@ -26,7 +26,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.IMPROVEMENT_TOKEN || secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
@@ -44,4 +44,5 @@ jobs:
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.3 opengeni-pr-improve
+          OPENGENI_TRIGGER_REVIEW: ${{ secrets.IMPROVEMENT_TOKEN == '' && 'dispatch' || 'push' }}
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.4 opengeni-pr-improve

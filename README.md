@@ -46,6 +46,11 @@ The `PR improvement` workflow runs after a `PR review` run. It runs the
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
+To remove the workflow approval prompt, add the repository secret
+`IMPROVEMENT_TOKEN`. Use a token for a repository collaborator that has write
+access to the repository. The workflow pushes improvement commits with this
+token. The push then starts the `PR review` workflow without manual approval.
+
 Configure the repository with:
 
 - Secret `OPENGENI_API_KEY`: an organization API key with `workspace:read`,
