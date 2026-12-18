@@ -1,5 +1,4 @@
 const asText = (value: unknown): string | undefined => {
-  if (value instanceof URL) return value.toString()
   if (typeof value === "string" && value.length > 0) return value
   return undefined
 }
@@ -24,7 +23,7 @@ export const formatRegistrationDetails = (registration: Record<string, unknown>)
   add("LinkedIn", asText(registration.linkedin))
   add("Matrix", asText(registration.matrix))
   add("GitHub", asText(registration.github))
-  add("Public profile", registration.publicProfile === false ? "no" : "yes")
+  add("Public profile", asYesNo(registration.publicProfile) ?? "yes")
   add("Code of Conduct accepted", asYesNo(registration.codeOfConductAccepted))
   add(
     "Travel party informed about Code of Conduct",

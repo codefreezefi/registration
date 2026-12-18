@@ -54,6 +54,10 @@ Configure the repository with:
 - Variable `OPENGENI_WORKSPACE_ID`: the Codefreeze workspace id
   `c91a0b0c-09fc-42f4-9ab3-59539e598f34`.
 
+## Registration confirmation email
+
+After a registration is stored, the system sends a confirmation email to the registered address. The email contains the registration ID and the submitted registration details. The details include the name, the email address, the pronouns, and the profile links. The details also include the profile visibility, the Code of Conduct confirmations, and the invitation letter choice.
+
 ## Auto-approval of returning participants
 
 After a registration is stored, a post-registration hook (`lambdas/autoApprove.ts`)
