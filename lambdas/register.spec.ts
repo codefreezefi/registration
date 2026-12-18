@@ -15,11 +15,7 @@ mock.module("./getEmailByToken.ts", {
   namedExports: {
     getEmailByToken:
       () =>
-      async ({
-        email,
-      }: {
-        email: string
-      }): Promise<{ email: string; name: string }> => ({
+      async ({ email }: { email: string }) => ({
         email,
         name: "Alex Doe",
       }),
