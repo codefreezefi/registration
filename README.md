@@ -50,9 +50,8 @@ A GitHub App named `codefreeze-geni` authenticates the improvement commits. Its 
 account, `codefreeze-geni[bot]`, replaces a personal-access token. One app can serve every
 repository in the organization.
 
-Create the app and store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY` using
-the [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
-in the `@codefreezefi/opengeni-agents` repository.
+Create the app. Store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY`. The [Codefreeze Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-codefreeze-geni-github-app)
+in the `@codefreezefi/opengeni-agents` repository describes the steps.
 
 The `geni-token` reusable workflow creates the installation token once, and both
 the `PR improvement` and `geni-command` workflows reuse the same token. The `geni-improve` composite action runs the same agent step in those workflows.
