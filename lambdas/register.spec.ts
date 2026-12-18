@@ -28,6 +28,12 @@ describe("register handler request validation", () => {
     assert.equal(response.statusCode, 400)
   })
 
+  it("returns 400 for a primitive JSON body", async () => {
+    const response = await handler(eventWithBody(JSON.stringify(42)))
+
+    assert.equal(response.statusCode, 400)
+  })
+
   it("returns 400 for a non-string email", async () => {
     const response = await handler(eventWithBody(JSON.stringify({ email: 42, code: "ABC123" })))
 
