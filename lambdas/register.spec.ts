@@ -47,4 +47,12 @@ describe("register handler request validation", () => {
 
     assert.equal(response.statusCode, 400)
   })
+
+  it("returns 400 for an email of invalid format", async () => {
+    const response = await handler(
+      eventWithBody(JSON.stringify({ email: "not-an-email", code: "ABC123" })),
+    )
+
+    assert.equal(response.statusCode, 400)
+  })
 })
