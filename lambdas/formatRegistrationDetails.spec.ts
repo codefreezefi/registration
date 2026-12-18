@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { formatRegistrationDetails } from "formatRegistrationDetails.ts"
+import { formatRegistrationDetails } from "./formatRegistrationDetails.ts"
 
 describe("formatRegistrationDetails", () => {
   it("includes all provided registration details", () => {
