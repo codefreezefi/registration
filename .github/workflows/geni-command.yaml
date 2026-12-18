@@ -26,6 +26,9 @@ jobs:
       - name: Create Geni token
         id: geni
         uses: ./.github/actions/create-geni-token
+        with:
+          client-id: ${{ vars.GENI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
 
       - name: Check pull request origin
         env:
