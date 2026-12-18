@@ -21,9 +21,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v4
+
       - name: Create Geni token
         id: geni
         uses: ./.github/actions/create-geni-token
+
       - name: Check pull request origin
         env:
           GH_TOKEN: ${{ steps.geni.outputs.token }}
@@ -43,7 +46,8 @@ jobs:
             "/repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" \
             -F content=eyes
 
-      - uses: actions/checkout@v4
+      - name: Check out the pull request head as Geni
+        uses: actions/checkout@v4
         with:
           ref: refs/pull/${{ github.event.issue.number }}/head
           fetch-depth: 0
