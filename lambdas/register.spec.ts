@@ -3,7 +3,6 @@ import type { SendEmailCommand, SendEmailCommandOutput } from "@aws-sdk/client-s
 import assert from "node:assert/strict"
 import { describe, it, mock } from "node:test"
 import type { APIGatewayProxyEventV2 } from "aws-lambda"
-import type { RegisterDependencies } from "./register.ts"
 
 process.env.EMAILS_TABLE_NAME = "emails-table"
 process.env.REGISTRATIONS_TABLE_NAME = "registrations-table"
@@ -19,18 +18,16 @@ const byToken = mock.fn(async ({ email }: { email: string }) => ({
 
 const dbSend = mock.fn(async (): Promise<PutItemCommandOutput> => ({}) as PutItemCommandOutput)
 
-const sesSend = mock.fn(
-  async (command: SendEmailCommand): Promise<SendEmailCommandOutput> => {
-    sentEmails.push(command)
-    return {} as SendEmailCommandOutput
-  },
-)
+const sesSend = mock.fn(async (command: SendEmailCommand): Promise<SendEmailCommandOutput> => {
+  sentEmails.push(command)
+  return {} as SendEmailCommandOutput
+})
 
 const handler = registerHandler({
   registrationsTableName: "registrations-table",
-  byToken: byToken as unknown as RegisterDependencies["byToken"],
-  db: { send: dbSend } as unknown as RegisterDependencies["db"],
-  ses: { send: sesSend } as unknown as RegisterDependencies["ses"],
+  byToken,
+  db: { send: dbSend },
+  ses: { send: sesSend },
 })
 
 const statusCode = async (body: string): Promise<number> => {
@@ -55,17 +52,11 @@ describe("register handler validation", () => {
   })
 
   it("rejects a body where the email is not a string", async () => {
-    assert.equal(
-      await statusCode(JSON.stringify({ email: 123, code: "x" })),
-      400,
-    )
+    assert.equal(await statusCode(JSON.stringify({ email: 123, code: "x" })), 400)
   })
 
   it("rejects a body where the code is not a string", async () => {
-    assert.equal(
-      await statusCode(JSON.stringify({ email: "alex@example.com", code: 123 })),
-      400,
-    )
+    assert.equal(await statusCode(JSON.stringify({ email: "alex@example.com", code: 123 })), 400)
   })
 })
 
@@ -73,7 +64,7 @@ describe("register handler confirmation email", () => {
   it("sends the registration details and returns a 201 response", async () => {
     const result = await handler({
       body: JSON.stringify({
-        email: "alex@example.com",
+        email: "alex@example.test",
         code: "123456",
         name: "Alex Doe",
         pronouns: "they/them",
@@ -86,7 +77,7 @@ describe("register handler confirmation email", () => {
     const [email] = sentEmails
     assert.ok(email !== undefined, "expected a confirmation email to be sent")
     const text = email.input.Message?.Body?.Text?.Data ?? ""
-    assert.ok(text.includes("Email: alex@example.com"), text)
+    assert.ok(text.includes("Email: alex@example.test"), text)
     assert.ok(text.includes("Name: Alex Doe"), text)
     assert.ok(text.includes("Pronouns: they/them"), text)
   })
