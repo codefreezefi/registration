@@ -34,4 +34,11 @@ describe("register handler validation", () => {
       400,
     )
   })
+
+  it("rejects a body where the code is not a string", async () => {
+    assert.equal(
+      await statusCode(JSON.stringify({ email: "alex@example.com", code: 123 })),
+      400,
+    )
+  })
 })
