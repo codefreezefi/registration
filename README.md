@@ -62,7 +62,7 @@ Follow these steps:
    - `workflows`: read and write
 3. Install the app on every repository that uses the improvement agent.
 
-Store the app client ID in the Actions variable `GENI_APP_CLIENT_ID` and the
+Store the app client ID in the Actions variable `GENI_APP_CLIENT_ID`. Store the
 app private key in the Actions secret `GENI_APP_PRIVATE_KEY`. Prefer
 organization-level configuration so every repository shares one app:
 
@@ -74,18 +74,16 @@ gh secret set GENI_APP_PRIVATE_KEY   --org codefreezefi   --visibility all
 
 The `geni-token` reusable workflow creates the installation token once, and both
 the `PR improvement` and `geni-command` workflows reuse the same token.
-The `PR improvement` workflow creates an installation token with those
-credentials. The token checks out the pull request, reads comments, and pushes
-commits. The token is not tied to a personal account. The `geni-command` workflow replies to:
+The `geni-command` workflow replies to:
 
 ```text
 @geni address the PR comments
 ```
 
-To mention the bot, type `@geni address the PR comments`. The command lets the
-improvement agent run once more after three automatic attempts. Trusted
-collaborators can use the command. The bot reacts with the eyes emoji and then
-applies the fixes. It only processes pull requests from this repository.
+The command lets the improvement agent run once more after three automatic
+attempts. Trusted collaborators can use the command. The bot reacts with the
+eyes emoji and then applies the fixes. It only processes pull requests from
+this repository.
 
 Configure the repository with:
 

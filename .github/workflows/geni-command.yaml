@@ -57,7 +57,7 @@ jobs:
         with:
           node-version: ">=26.15.0 <27.0.0"
           registry-url: https://npm.pkg.github.com
-          scope: "@codefreezezefi"
+          scope: "@codefreezefi"
 
       - name: Run PR improvement agent on command
         env:
