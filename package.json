@@ -10,16 +10,16 @@
     "test": "node --test lambdas/*.spec.ts"
   },
   "dependencies": {
-    "@codefreezefi/opengeni-agents": "0.5.4",
+    "@codefreezefi/opengeni-agents": "0.6.0",
     "@sentry/solid": "11.28.0",
     "bootstrap": "5.3.9",
     "lucide": "1.94.0",
     "lucide-solid": "1.94.0"
   },
   "devDependencies": {
-    "@aws-sdk/client-dynamodb": "3.1193.0",
-    "@aws-sdk/client-s3": "3.1193.0",
-    "@aws-sdk/client-ses": "3.1193.0",
+    "@aws-sdk/client-dynamodb": "3.1194.0",
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/client-ses": "3.1194.0",
     "@aws-sdk/util-dynamodb": "3.996.11",
     "@bifravst/aws-cdk-lambda-helpers": "6.0.6",
     "@coderbyheart/oxlint-config": "1.0.1",
