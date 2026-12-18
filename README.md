@@ -87,3 +87,7 @@ Codefreeze edition to it, just like a manual approval would.
 
 This hook is not inline with the registration flow, it is triggered by the
 registrations table stream and cannot delay or fail a registration.
+
+## Confirmation email
+
+The confirmation email after registration includes the submitted registration details. It includes the name, email, pronouns, profile links, and profile visibility. It also includes the Code of Conduct confirmations and the invitation letter choice.
