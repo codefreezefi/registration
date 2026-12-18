@@ -64,4 +64,4 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ inputs['pr-number'] }}
           CHECK: ${{ matrix.check }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.2 opengeni-pr-review "$CHECK"
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.3 opengeni-pr-review "$CHECK"

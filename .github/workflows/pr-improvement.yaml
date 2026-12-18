@@ -44,4 +44,4 @@ jobs:
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.2 opengeni-pr-improve
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.3 opengeni-pr-improve
