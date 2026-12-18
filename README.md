@@ -32,10 +32,10 @@ both `npm ci` and `ncu -i` authenticate as long as the variable is exported.
 
 ## PR review
 
-The `PR review` workflow runs four Opengeni agents: clarity, documentation,
-security, and test coverage. The agents use DeepSeek V4 Flash. Each agent runs
-as a separate check and posts its findings to a PR comment. A check fails when
-its agent reports findings.
+The `PR review` workflow runs five Opengeni agents: clarity, documentation,
+security, test coverage, and domain-rules. The agents use DeepSeek V4 Flash.
+Each agent runs as a separate check and posts its findings to a PR comment. A
+check fails when its agent reports findings.
 
 The command sends the PR description, the diff, the current README, the
 dependency report, and relevant existing test files to the agents.
