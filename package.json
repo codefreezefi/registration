@@ -10,7 +10,7 @@
     "test": "node --test lambdas/*.spec.ts"
   },
   "dependencies": {
-    "@codefreezefi/opengeni-agents": "0.5.3",
+    "@codefreezefi/opengeni-agents": "0.5.4",
     "@sentry/solid": "11.28.0",
     "bootstrap": "5.3.9",
     "lucide": "1.94.0",
