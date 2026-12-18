@@ -46,20 +46,21 @@ The `PR improvement` workflow runs after a `PR review` run. It runs the
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
-Improvement commits are pushed by a GitHub App named `Geni`, not by a personal
-access token. The app runs as `geni[bot]`, so its push to the PR branch starts
-the `PR review` workflow without manual approval. The same app also receives
-the `@geni` command in pull-request comments.
+A GitHub App named `Geni` pushes improvement commits and starts the automatic
+review cycle. Its bot account, `geni[bot]`, replaces a personal access token.
+Install the app once on the organization.
 
-Create the `Geni` GitHub App in the organization, grant these permissions, and
-install it on every repository that uses the improvement agent:
+Follow these steps:
 
-- `contents`: read and write
-- `issues`: read and write
-- `metadata`: read-only
-- `packages`: read-only
-- `pull_requests`: read and write
-- `workflows`: read and write if the app may fix workflows
+1. Create the `Geni` app in the organization.
+2. Grant the following permissions:
+   - `contents`: read and write
+   - `issues`: read and write
+   - `metadata`: read-only
+   - `packages`: read-only
+   - `pull_requests`: read and write
+   - `workflows`: read and write
+3. Install the app on every repository that uses the improvement agent.
 
 Store the app client ID in the Actions variable `GENI_APP_CLIENT_ID` and the
 app private key in the Actions secret `GENI_APP_PRIVATE_KEY`. Prefer
@@ -72,17 +73,17 @@ gh secret set GENI_APP_PRIVATE_KEY   --org codefreezefi   --visibility all
 ```
 
 The `PR improvement` workflow creates an installation token with those
-credentials and uses it for checkout and push. It does not use a personal
-token. The `geni-command` workflow replies to:
+credentials. The token checks out the pull request, reads comments, and pushes
+commits. The token is not tied to a personal account. The `geni-command` workflow replies to:
 
 ```text
 @geni address the PR comments
 ```
 
-You can mention the app bot account as `@geni`, or use its full user name
-`@geni[bot]`. The command lets the improvement agent run once more, even after
-three automatic attempts. The bot reacts to the command with the eyes reaction
-and then applies the fixes as one or more commits from the app installation.
+To mention the bot, type `@geni address the PR comments`. The command lets the
+improvement agent run once more after three automatic attempts. Trusted
+collaborators can use the command. The bot reacts with the eyes emoji and then
+applies the fixes. It only processes pull requests from this repository.
 
 Configure the repository with:
 

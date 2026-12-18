@@ -30,18 +30,6 @@ jobs:
           permission-pull-requests: write
           permission-workflows: write
 
-      - name: Resolve Geni bot identity
-        id: bot
-        env:
-          GH_TOKEN: ${{ steps.geni.outputs.token }}
-        run: |
-          slug="${{ steps.geni.outputs.app-slug }}"
-          bot_id="$(gh api "/users/${slug}[bot]" --jq .id)"
-          {
-            printf 'name<<EOF\n%s[bot]\nEOF\n' "$slug"
-            printf 'email<<EOF\n%s+%s[bot]@users.noreply.github.com\nEOF\n' "$bot_id" "$slug"
-          } >> "$GITHUB_OUTPUT"
-
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
@@ -54,16 +42,11 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@codefreezefi"
 
-      - name: Install NPM version specified in package.json
-        uses: ./.github/actions/install-npm
-
       - name: Run PR improvement agent
         env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           OPENGENI_TRIGGER_REVIEW: push
-          OPENGENI_COMMITTER_NAME: ${{ steps.bot.outputs.name }}
-          OPENGENI_COMMITTER_EMAIL: ${{ steps.bot.outputs.email }}
           GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve
