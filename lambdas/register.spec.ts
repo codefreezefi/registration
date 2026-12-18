@@ -1,46 +1,37 @@
-import { DynamoDBClient, type PutItemCommandOutput } from "@aws-sdk/client-dynamodb"
-import {
-  SESClient,
-  type SendEmailCommand,
-  type SendEmailCommandOutput,
-} from "@aws-sdk/client-ses"
+import type { PutItemCommandOutput } from "@aws-sdk/client-dynamodb"
+import type { SendEmailCommand, SendEmailCommandOutput } from "@aws-sdk/client-ses"
 import assert from "node:assert/strict"
 import { describe, it, mock } from "node:test"
 import type { APIGatewayProxyEventV2 } from "aws-lambda"
+import type { RegisterDependencies } from "./register.ts"
 
 process.env.EMAILS_TABLE_NAME = "emails-table"
 process.env.REGISTRATIONS_TABLE_NAME = "registrations-table"
 
-mock.module("./getEmailByToken.ts", {
-  namedExports: {
-    getEmailByToken:
-      () =>
-      async ({ email }: { email: string }) => ({
-        email,
-        name: "Alex Doe",
-      }),
-  },
-})
+const { registerHandler } = await import("./register.ts")
 
 const sentEmails: SendEmailCommand[] = []
 
-mock.method(
-  DynamoDBClient.prototype,
-  "send",
-  async (): Promise<PutItemCommandOutput> => ({}) as PutItemCommandOutput,
-)
-mock.method(
-  SESClient.prototype,
-  "send",
-  async (
-    command: SendEmailCommand,
-  ): Promise<SendEmailCommandOutput> => {
+const byToken = mock.fn(async ({ email }: { email: string }) => ({
+  email,
+  name: "Alex Doe",
+}))
+
+const dbSend = mock.fn(async (): Promise<PutItemCommandOutput> => ({}) as PutItemCommandOutput)
+
+const sesSend = mock.fn(
+  async (command: SendEmailCommand): Promise<SendEmailCommandOutput> => {
     sentEmails.push(command)
     return {} as SendEmailCommandOutput
   },
 )
 
-const { handler } = await import("./register.ts")
+const handler = registerHandler({
+  registrationsTableName: "registrations-table",
+  byToken: byToken as unknown as RegisterDependencies["byToken"],
+  db: { send: dbSend } as unknown as RegisterDependencies["db"],
+  ses: { send: sesSend } as unknown as RegisterDependencies["ses"],
+})
 
 const statusCode = async (body: string): Promise<number> => {
   const result = await handler({
