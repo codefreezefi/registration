@@ -46,31 +46,13 @@ The `PR improvement` workflow runs after a `PR review` run. It runs the
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
-A GitHub App named `Geni` pushes improvement commits and starts the automatic
-review cycle. Its bot account, `geni[bot]`, replaces a personal access token.
-Install the app once on the organization.
+A GitHub App named `Geni` authenticates the improvement commits. Its bot
+account, `geni[bot]`, replaces a personal-access token. One app can serve every
+repository in the organization.
 
-Follow these steps:
-
-1. Create the `Geni` app in the organization.
-2. Grant the following permissions:
-   - `contents`: read and write
-   - `issues`: read and write
-   - `metadata`: read-only
-   - `packages`: read-only
-   - `pull_requests`: read and write
-   - `workflows`: read and write
-3. Install the app on every repository that uses the improvement agent.
-
-Store the app client ID in the Actions variable `GENI_APP_CLIENT_ID`. Store the
-app private key in the Actions secret `GENI_APP_PRIVATE_KEY`. Prefer
-organization-level configuration so every repository shares one app:
-
-```sh
-gh variable set GENI_APP_CLIENT_ID   --org codefreezefi   --visibility all   --body ...
-
-gh secret set GENI_APP_PRIVATE_KEY   --org codefreezefi   --visibility all
-```
+Create the app and store `GENI_APP_CLIENT_ID` and `GENI_APP_PRIVATE_KEY` using
+the [Geni GitHub App setup guide](https://github.com/codefreezefi/opengeni-agents/blob/saga/README.md#create-the-geni-github-app)
+in the `@codefreezefi/opengeni-agents` repository.
 
 The `geni-token` reusable workflow creates the installation token once, and both
 the `PR improvement` and `geni-command` workflows reuse the same token. The `geni-improve` composite action runs the same agent step in those workflows.
