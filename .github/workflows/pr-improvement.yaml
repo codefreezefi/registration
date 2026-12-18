@@ -12,29 +12,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  improve:
+  geni-token:
     if: github.event.workflow_run.head_repository.full_name == github.repository
+    uses: codefreezefi/registration/.github/workflows/geni-token.yaml@saga
+    secrets: inherit
+
+  improve:
+    needs: geni-token
+    if: needs.geni-token.result == 'success'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Create Geni installation token
-        id: geni
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.GENI_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-issues: write
-          permission-metadata: read
-          permission-packages: read
-          permission-pull-requests: write
-          permission-workflows: write
-
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-          token: ${{ steps.geni.outputs.token }}
+          token: ${{ needs.geni-token.outputs.token }}
 
       - uses: actions/setup-node@v4
         with:
@@ -47,6 +40,6 @@ jobs:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           OPENGENI_TRIGGER_REVIEW: push
-          GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
+          GITHUB_TOKEN: ${{ needs.geni-token.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve

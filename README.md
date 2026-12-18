@@ -72,6 +72,8 @@ gh variable set GENI_APP_CLIENT_ID   --org codefreezefi   --visibility all   --b
 gh secret set GENI_APP_PRIVATE_KEY   --org codefreezefi   --visibility all
 ```
 
+The `geni-token` reusable workflow creates the installation token once, and both
+the `PR improvement` and `geni-command` workflows reuse the same token.
 The `PR improvement` workflow creates an installation token with those
 credentials. The token checks out the pull request, reads comments, and pushes
 commits. The token is not tied to a personal account. The `geni-command` workflow replies to:
