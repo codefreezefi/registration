@@ -110,12 +110,13 @@ The rules use the style of ASD-STE100 (Simplified Technical English):
 - **PP4** Each profile link must be a valid URL that matches the pattern for
   its type:
   - photo, homepage: `^http?s://.+` (the web browser reads these as `https://` links)
-  - Mastodon: `^https://server/@user`
-  - LinkedIn: `^https://www.linkedin.com/in/user`
-  - Matrix: `^https://matrix.to/#/@user:server`
-  - GitHub: `^https://github.com/user`
+  - Mastodon: `^https://<server>/@<user>`
+  - LinkedIn: `^https://www.linkedin.com/in/<user>`
+  - Matrix: `^https://matrix.to/#/@<user>:<server>`
+  - GitHub: `^https://github.com/<user>`
 
-  _(src/registration/Profile.tsx)_
+  In the patterns, `<server>` and `<user>` are placeholders for the server
+  name and the username. _(src/registration/Profile.tsx)_
 
 - **PP5** The system shall ignore a profile link field that is empty.
   _(src/registration/Profile.tsx)_
