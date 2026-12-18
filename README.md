@@ -46,10 +46,43 @@ The `PR improvement` workflow runs after a `PR review` run. It runs the
 commit to the PR branch. The workflow stops after three improvement commits on
 a pull request to prevent an endless loop.
 
-To remove the workflow approval prompt, add the repository secret
-`IMPROVEMENT_TOKEN`. Use a token for a repository collaborator that has write
-access to the repository. The workflow pushes improvement commits with this
-token. The push then starts the `PR review` workflow without manual approval.
+Improvement commits are pushed by a GitHub App named `Geni`, not by a personal
+access token. The app runs as `geni[bot]`, so its push to the PR branch starts
+the `PR review` workflow without manual approval. The same app also receives
+the `@geni` command in pull-request comments.
+
+Create the `Geni` GitHub App in the organization, grant these permissions, and
+install it on every repository that uses the improvement agent:
+
+- `contents`: read and write
+- `issues`: read and write
+- `metadata`: read-only
+- `packages`: read-only
+- `pull_requests`: read and write
+- `workflows`: read and write if the app may fix workflows
+
+Store the app client ID in the Actions variable `GENI_APP_CLIENT_ID` and the
+app private key in the Actions secret `GENI_APP_PRIVATE_KEY`. Prefer
+organization-level configuration so every repository shares one app:
+
+```sh
+gh variable set GENI_APP_CLIENT_ID   --org codefreezefi   --visibility all   --body ...
+
+gh secret set GENI_APP_PRIVATE_KEY   --org codefreezefi   --visibility all
+```
+
+The `PR improvement` workflow creates an installation token with those
+credentials and uses it for checkout and push. It does not use a personal
+token. The `geni-command` workflow replies to:
+
+```text
+@geni address the PR comments
+```
+
+You can mention the app bot account as `@geni`, or use its full user name
+`@geni[bot]`. The command lets the improvement agent run once more, even after
+three automatic attempts. The bot reacts to the command with the eyes reaction
+and then applies the fixes as one or more commits from the app installation.
 
 Configure the repository with:
 

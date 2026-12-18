@@ -15,23 +15,42 @@ jobs:
   improve:
     if: github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: write
-      packages: read
-      pull-requests: write
 
     steps:
+      - name: Create Geni installation token
+        id: geni
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GENI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-metadata: read
+          permission-packages: read
+          permission-pull-requests: write
+          permission-workflows: write
+
+      - name: Resolve Geni bot identity
+        id: bot
+        env:
+          GH_TOKEN: ${{ steps.geni.outputs.token }}
+        run: |
+          slug="${{ steps.geni.outputs.app-slug }}"
+          bot_id="$(gh api "/users/${slug}[bot]" --jq .id)"
+          {
+            printf 'name<<EOF\n%s[bot]\nEOF\n' "$slug"
+            printf 'email<<EOF\n%s+%s[bot]@users.noreply.github.com\nEOF\n' "$bot_id" "$slug"
+          } >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-          token: ${{ secrets.IMPROVEMENT_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.geni.outputs.token }}
 
       - uses: actions/setup-node@v4
         with:
           node-version: ">=26.15.0 <27.0.0"
-          cache: npm
           registry-url: https://npm.pkg.github.com
           scope: "@codefreezefi"
 
@@ -42,7 +61,9 @@ jobs:
         env:
           OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENGENI_TRIGGER_REVIEW: push
+          OPENGENI_COMMITTER_NAME: ${{ steps.bot.outputs.name }}
+          OPENGENI_COMMITTER_EMAIL: ${{ steps.bot.outputs.email }}
+          GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          OPENGENI_TRIGGER_REVIEW: ${{ secrets.IMPROVEMENT_TOKEN == '' && 'dispatch' || 'push' }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.4 opengeni-pr-improve
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve

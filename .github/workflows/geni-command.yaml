@@ -1,0 +1,81 @@
+name: Geni command
+
+on:
+  issue_comment:
+    types:
+      - created
+
+concurrency:
+  group: pr-improvement-command-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  address-comments:
+    if: >-
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '@geni') &&
+      contains(github.event.comment.body, 'address the PR comments')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Create Geni installation token
+        id: geni
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.GENI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GENI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-metadata: read
+          permission-packages: read
+          permission-pull-requests: write
+          permission-workflows: write
+
+      - name: Resolve Geni bot identity
+        id: bot
+        env:
+          GH_TOKEN: ${{ steps.geni.outputs.token }}
+        run: |
+          slug="${{ steps.geni.outputs.app-slug }}"
+          bot_id="$(gh api "/users/${slug}[bot]" --jq .id)"
+          {
+            printf 'name<<EOF\n%s[bot]\nEOF\n' "$slug"
+            printf 'email<<EOF\n%s+%s[bot]@users.noreply.github.com\nEOF\n' "$bot_id" "$slug"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: React to the command
+        env:
+          GH_TOKEN: ${{ steps.geni.outputs.token }}
+        run: |
+          gh api \
+            -X POST \
+            "/repos/${{ github.repository }}/issues/comments/${{ github.event.comment.id }}/reactions" \
+            -F content=eyes
+
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+          fetch-depth: 0
+          token: ${{ steps.geni.outputs.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ">=26.15.0 <27.0.0"
+          registry-url: https://npm.pkg.github.com
+          scope: "@codefreezefi"
+
+      - name: Install NPM version specified in package.json
+        uses: ./.github/actions/install-npm
+
+      - name: Run PR improvement agent on command
+        env:
+          OPENGENI_API_KEY: ${{ secrets.OPENGENI_API_KEY }}
+          OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
+          OPENGENI_TRIGGER_REVIEW: push
+          OPENGENI_IMPROVEMENT_FORCE: "true"
+          OPENGENI_COMMITTER_NAME: ${{ steps.bot.outputs.name }}
+          OPENGENI_COMMITTER_EMAIL: ${{ steps.bot.outputs.email }}
+          GITHUB_TOKEN: ${{ steps.geni.outputs.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.4.0 opengeni-pr-improve
