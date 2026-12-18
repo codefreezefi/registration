@@ -7,9 +7,15 @@ on:
       - synchronize
       - reopened
       - ready_for_review
+  workflow_dispatch:
+    inputs:
+      pr-number:
+        description: Pull request number
+        required: true
+        type: string
 
 concurrency:
-  group: pr-review-${{ github.event.pull_request.number }}
+  group: pr-review-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -46,7 +52,7 @@ jobs:
         uses: ./.github/actions/install-npm
 
       - name: Install dependencies
-        run: npm ci --no-audit
+        run: npm ci --no-audit --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -56,5 +62,6 @@ jobs:
           OPENGENI_WORKSPACE_ID: ${{ vars.OPENGENI_WORKSPACE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ inputs['pr-number'] }}
           CHECK: ${{ matrix.check }}
-        run: npx --no-install opengeni-pr-review "$CHECK"
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.3.2 opengeni-pr-review "$CHECK"
