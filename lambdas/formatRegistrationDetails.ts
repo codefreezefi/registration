@@ -1,5 +1,4 @@
 const asText = (value: unknown): string | undefined => {
-  if (value instanceof URL) return value.toString()
   if (typeof value === "string" && value.length > 0) return value
   return undefined
 }
