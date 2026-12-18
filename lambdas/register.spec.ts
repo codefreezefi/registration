@@ -18,6 +18,33 @@ const eventWithBody = (body: string): APIGatewayProxyEventV2 =>
     },
   }) as APIGatewayProxyEventV2
 
+const registerWith = (
+  byToken: RegisterDependencies["byToken"],
+): {
+  register: ReturnType<typeof registerHandler>
+  putItems: PutItemCommand[]
+  sentEmails: SendEmailCommand[]
+} => {
+  const putItems: PutItemCommand[] = []
+  const sentEmails: SendEmailCommand[] = []
+
+  const register = registerHandler({
+    db: {
+      send: async (command: PutItemCommand) => {
+        putItems.push(command)
+      },
+    },
+    ses: {
+      send: async (command: SendEmailCommand) => {
+        sentEmails.push(command)
+      },
+    },
+    byToken,
+  } as unknown as RegisterDependencies)
+
+  return { register, putItems, sentEmails }
+}
+
 describe("register handler request validation", () => {
   it("returns 400 for a JSON array body", async () => {
     const response = await handler(eventWithBody(JSON.stringify([{ email: "alex@example.com" }])))
@@ -70,22 +97,7 @@ describe("register handler request validation", () => {
 
 describe("register handler", () => {
   it("stores the registration and sends the confirmation email including the registration details", async () => {
-    const putItems: PutItemCommand[] = []
-    const sentEmails: SendEmailCommand[] = []
-
-    const register = registerHandler({
-      db: {
-        send: async (command: PutItemCommand) => {
-          putItems.push(command)
-        },
-      },
-      ses: {
-        send: async (command: SendEmailCommand) => {
-          sentEmails.push(command)
-        },
-      },
-      byToken: async () => ({ name: "Alex Doe" }),
-    } as unknown as RegisterDependencies)
+    const { register, putItems, sentEmails } = registerWith(async () => ({ name: "Alex Doe" }))
 
     const response = await register(
       eventWithBody(
@@ -108,22 +120,7 @@ describe("register handler", () => {
   })
 
   it("returns 400 and stores nothing when email verification fails", async () => {
-    const putItems: PutItemCommand[] = []
-    const sentEmails: SendEmailCommand[] = []
-
-    const register = registerHandler({
-      db: {
-        send: async (command: PutItemCommand) => {
-          putItems.push(command)
-        },
-      },
-      ses: {
-        send: async (command: SendEmailCommand) => {
-          sentEmails.push(command)
-        },
-      },
-      byToken: async () => ({ error: "invalid token" }),
-    } as unknown as RegisterDependencies)
+    const { register, putItems, sentEmails } = registerWith(async () => ({ error: "invalid token" }))
 
     const response = await register(
       eventWithBody(JSON.stringify({ email: "alex@example.com", code: "ABC123" })),
