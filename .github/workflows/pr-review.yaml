@@ -35,6 +35,7 @@ jobs:
           - documentation
           - security
           - test-coverage
+          - domain-rules
 
     steps:
       - uses: actions/checkout@v4
@@ -64,4 +65,4 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ inputs['pr-number'] }}
           CHECK: ${{ matrix.check }}
-        run: npx --yes --package=@codefreezefi/opengeni-agents@0.5.4 opengeni-pr-review "$CHECK"
+        run: npx --yes --package=@codefreezefi/opengeni-agents@0.6.0 opengeni-pr-review "$CHECK"
